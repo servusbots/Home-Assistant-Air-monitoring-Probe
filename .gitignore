@@ -1,0 +1,9 @@
+build/
+__pycache__/
+*.pyc
+*.pyo
+*.bak
+*.sc.bak
+.DS_Store
+Thumbs.db
+SD_Logs/

@@ -1,0 +1,31 @@
+manifest:
+  self:
+    path: app
+
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v3.7.0
+      import:
+        name-allowlist:
+          - cmsis
+          - hal_espressif
+          - lvgl
+          - mbedtls
+          - picolibc
+          - zcbor
+
+    - name: hal_espressif
+      remote: zephyrproject-rtos
+      revision: zephyr
+      path: modules/hal/espressif
+
+    - name: lvgl
+      remote: zephyrproject-rtos
+      revision: zephyr
+      path: modules/lib/gui/lvgl
+

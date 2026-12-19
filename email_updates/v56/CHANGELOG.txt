@@ -1,0 +1,77 @@
+==============================================================================
+                 SERVUS BOTS - AIR QUALITY MONITORING PROBE
+                   FIRMWARE RELEASE v56 (v056) - CHANGELOG
+==============================================================================
+
+Release Date:   December 2026
+Version Tag:    v56 (v056)
+Binary Image:   air_probe_v056.bin (980,216 bytes)
+Binary SHA-256: B64336E48FEC543CB7D5EE25894A9D15EA618692AB858DCB05D85944B1613E45
+Target Board:   ELEGOO 2.8" ESP32 Touch Display (ESP32-2432S028R / E32R28T)
+Target Sensor:  Sensirion SEN69C-SIN-T (I2C 0x6B, SDA=GPIO27, SCL=GPIO18)
+OS / UI Stack:  Zephyr RTOS v3.7 LTS + LVGL v8.3
+
+------------------------------------------------------------------------------
+WHAT'S NEW & FIXED IN VERSION v56:
+------------------------------------------------------------------------------
+1. FIXED WI-FI "SAVE & JOIN" 1-2s SNAP-BACK & SILENT ERRORS:
+   - Zephyr 3.7 reports failed esp_wifi_connect() attempts via
+     NET_EVENT_WIFI_DISCONNECT_RESULT (status=-1). Now transitions to red
+     PROBE_WIFI_ERROR instead of silently showing gray "Disconnected".
+   - Eliminated 1-second Screen 4 UI snap-back race by calling
+     wifi_sntp_mark_connecting() before queuing connect and skipping the
+     dead 950 ms disconnect wait when already unassociated.
+   - Trims accidental leading/trailing SSID whitespace, enforces max_length
+     (32/64), reads LVGL widgets before g_state_mutex, uses "Joining..." in
+     Landscape, and tracks Screen 4 errors via integer enum code.
+
+2. AUTOMATIC SOFTWARE RADIO RESET & RF TUNING:
+   - Added wifi_radio_soft_reset() (esp_wifi_stop -> 120ms -> set STA mode ->
+     esp_wifi_start -> wait STA ready -> apply RF tuning), clearing wedged
+     ESP32 STA state automatically in ~176 ms without unplugging power.
+   - Sets WIFI_PS_NONE (disables flaky modem sleep) and caps max TX power at
+     18.0 dBm (72 quarter-dBm) to prevent CYD 3.3V LDO droop on TX bursts.
+   - Sets CONFIG_NET_DHCPV4_INITIAL_DELAY_MAX=4 and arms a fresh 18s DHCP
+     lease window upon entering PROBE_WIFI_WAITING_IP.
+
+3. CLEAR SCREEN 4 WI-FI DIAGNOSTIC ERROR REASONS:
+   - After 2 failed attempts (strict 2-attempt cap preserved; -EINVAL
+     fast-fails), runs a safe Zephyr NET_REQUEST_WIFI_SCAN after waiting for
+     STA idle (tri-state 1/0/-1) and displays the exact reason on Screen 4:
+     * "AP Not Found"   - SSID not visible on 2.4 GHz.
+     * "Auth/Pwd Fail"  - AP visible on 2.4 GHz, password/handshake rejected.
+     * "WPA3 Not Supp." - AP requires WPA3-only (SAE kept off for DRAM margin).
+     * "DHCP Timeout"   - Associated to AP, no IPv4 lease received.
+     * "Connect Failed" - Generic or aborted link/scan failure.
+
+4. THREAD SERIALIZATION & HARDENING:
+   - Serialized Wi-Fi control transitions via s_wifi_ctrl_mutex, refcounted
+     s_ignore_disc_events, added non-blocking wifi_sntp_request_disconnect()
+     for POWER_MODE_OFF/UI paths, guarded main.c against g_state_mutex
+     timeouts, preserved WIFI_ERR_DHCP_TIMEOUT, and aborted diagnosis/halt if
+     a new Save & Join fires mid-scan.
+
+5. CLEAN "v56" SPLASH & BOOT BRANDING:
+   - Updated splash badge to "v56" and boot banner to "(v056)". All v55
+     features (HASS Screen Brightness slider, Power Mode/Alerts control,
+     2-client ESPHome TCP server, IRAM-safe SPI flash guard) remain intact.
+
+------------------------------------------------------------------------------
+MEMORY & HARDWARE VERIFICATION:
+------------------------------------------------------------------------------
+- FLASH: 987,468 B / 4,194,048 B (23.54%)
+- IRAM (iram0_0_seg): 95,488 B / 235 KB (39.68%)
+- DRAM (dram0_0_seg): 195,456 B / 196,608 B (99.41%, 1,152 B free, 0 B over)
+- LVGL Heap: 3,176 B free (29,996 B allocated)
+- LVGL Font-Metric Gate: ALL_OK = True (29/29 pass, 0 px overflow)
+- Code Review: PASS (0 P0/P1/P2 defects)
+- Wi-Fi State-Machine Verification:
+  TEST1 soft radio reset (~176ms) + DHCP/ESPHome/HTTP PASS;
+  TEST2 bogus SSID -> 'AP Not Found' + 20s silence PASS;
+  TEST3 wrong PSK -> 'Auth/Pwd Fail' (ch=9, rssi=-53dBm) PASS;
+  TEST4 valid reconnect (42ms assoc, 1.1s DHCP, 0 CRC/I2C errors) PASS.
+- Production Regression Verification:
+  Boot (v056), DHCP IPv4 lease in 7.6s, SEN69C 8 samples (0 critical errors),
+  333 Hz NO BATTERY (0%), SNTP sync (pool.ntp.org), ESPHome 17 entities +
+  PowerMode/Alerts/Brightness=100% roundtrips, 10/10 HTTP /logs, 404 checks
+  PASS (ALL_REGRESSION_GATES_PASSED = True).
