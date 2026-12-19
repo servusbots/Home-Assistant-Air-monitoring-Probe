@@ -14,6 +14,7 @@
 ```text
 ├── app/                   # Complete Zephyr RTOS C firmware source code & overlays
 ├── west.yml               # Zephyr West workspace manifest (v3.7.0)
+├── BOM.md                 # Complete Bill of Materials (parts, Digi-Key P/Ns, battery size, M3 screws)
 ├── email_updates/
 │   └── v56/               # Ready-to-flash v56 firmware, 1-click flasher, USB log offloader & User Manual
 ├── enclosure 1/           # Compact Landscape Desktop Enclosure (AP242 .step, editable .sc, renders)
@@ -49,6 +50,8 @@ Both enclosure folders include exact analytic **ISO-10303-21 AP242 B-Rep `.step`
 ---
 
 ## Hardware Pinout & Home Assistant Integration
+
+> **Building a Probe?** See the complete [**Bill of Materials (`BOM.md`)**](./BOM.md) for exact Amazon and Digi-Key part numbers, `10 kΩ` I²C pull-ups, `1.25 mm` JST kit, Enclosure 7 1S LiPo bay dimensions (`53 × 60 × 6 mm`), and M3 screw specs.
 
 ### Board Wiring Summary
 - **White CYD Plus (`ESP32-2432S028R Plus` / `E32R28T`):** `SEN69C` on `CN3` (`SDA = GPIO 27`, `SCL = GPIO 18`) and `CN4` (`3.3V`, `GND`). Note: `GPIO 18` is atomically multiplexed with MicroSD `SPI3_SCLK` in software.
