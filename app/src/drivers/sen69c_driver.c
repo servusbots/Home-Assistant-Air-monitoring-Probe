@@ -5,6 +5,7 @@
  */
 
 #include "sen69c_driver.h"
+#include <math.h>
 #include <hal/gpio_ll.h>
 #include <soc.h>
 #include <soc/gpio_sig_map.h>
@@ -1052,48 +1053,114 @@ int sen69c_read_sample(struct sen69c_sample *out_sample,
     return -EAGAIN;
   }
 
-  out_sample->values[SENSOR_PM1_0] =
+  /* Decode into a temporary buffer and validate before mutating out_sample (TKT-0002) */
+  float vals[SENSOR_COUNT];
+  vals[SENSOR_PM1_0] =
       (words[0] == 0xFFFF || words[0] == 0x7FFF) ? 0.0f : (words[0] / 10.0f);
-  out_sample->values[SENSOR_PM2_5] =
+  vals[SENSOR_PM2_5] =
       (words[1] == 0xFFFF || words[1] == 0x7FFF) ? 0.0f : (words[1] / 10.0f);
-  out_sample->values[SENSOR_PM4_0] =
+  vals[SENSOR_PM4_0] =
       (words[2] == 0xFFFF || words[2] == 0x7FFF) ? 0.0f : (words[2] / 10.0f);
-  out_sample->values[SENSOR_PM10_0] =
+  vals[SENSOR_PM10_0] =
       (words[3] == 0xFFFF || words[3] == 0x7FFF) ? 0.0f : (words[3] / 10.0f);
-  out_sample->values[SENSOR_HUMIDITY] =
+  vals[SENSOR_HUMIDITY] =
       (words[4] == 0xFFFF || words[4] == 0x7FFF)
           ? 50.0f
           : (((int16_t)words[4]) / 100.0f);
-  out_sample->values[SENSOR_TEMP] =
+  vals[SENSOR_TEMP] =
       (words[5] == 0xFFFF || words[5] == 0x7FFF)
           ? 22.0f
           : ((((int16_t)words[5]) / 200.0f) + (temp_offset_mc / 1000.0f));
-  out_sample->values[SENSOR_VOC_IDX] =
+  vals[SENSOR_VOC_IDX] =
       (words[6] == 0xFFFF || words[6] == 0x7FFF)
           ? 1.0f
           : (((int16_t)words[6]) / 10.0f);
-  out_sample->values[SENSOR_NOX_IDX] =
+  vals[SENSOR_NOX_IDX] =
       (words[7] == 0xFFFF || words[7] == 0x7FFF)
           ? 1.0f
           : (((int16_t)words[7]) / 10.0f);
 
   if (s_read_cmd == SEN69C_CMD_READ_MEASURED_SEN69C) {
     /* SEN69C format: Word 8 = HCHO, Word 9 = CO2 */
-    out_sample->values[SENSOR_HCHO] =
+    vals[SENSOR_HCHO] =
         (words[8] == 0xFFFF || words[8] == 0x7FFF) ? 0.0f : (words[8] / 10.0f);
-    out_sample->values[SENSOR_CO2] =
+    vals[SENSOR_CO2] =
         (words[9] == 0xFFFF || words[9] == 0x7FFF) ? 400.0f : (float)words[9];
   } else {
     /* SEN66 format: Word 8 = CO2 */
-    out_sample->values[SENSOR_CO2] =
+    vals[SENSOR_CO2] =
         (words[8] == 0xFFFF || words[8] == 0x7FFF) ? 400.0f : (float)words[8];
-    out_sample->values[SENSOR_HCHO] =
+    vals[SENSOR_HCHO] =
         (words[9] == 0xFFFF || words[9] == 0x7FFF) ? 0.0f : (words[9] / 10.0f);
   }
 
-  LOG_INF("SEN69C LIVE DATA: CO2=%.0f ppm, PM2.5=%.1f, T=%.1f C, RH=%.1f %%, "
-          "VOC=%.0f, NOx=%.0f, HCHO=%.1f",
-          out_sample->values[SENSOR_CO2], out_sample->values[SENSOR_PM2_5],
+  /* Defense-in-depth sanity, datasheet range & PM monotonicity validation (TKT-0002) */
+  const char *reject_reason = NULL;
+  int reject_ch = -1;
+  for (int i = 0; i < SENSOR_COUNT; i++) {
+    if (!isfinite(vals[i])) {
+      reject_reason = "non-finite float";
+      reject_ch = i;
+      break;
+    }
+  }
+  if (!reject_reason) {
+    float pm1 = vals[SENSOR_PM1_0];
+    float pm25 = vals[SENSOR_PM2_5];
+    float pm4 = vals[SENSOR_PM4_0];
+    float pm10 = vals[SENSOR_PM10_0];
+    float rh = vals[SENSOR_HUMIDITY];
+    float temp_c = vals[SENSOR_TEMP];
+    float voc = vals[SENSOR_VOC_IDX];
+    float nox = vals[SENSOR_NOX_IDX];
+    float hcho = vals[SENSOR_HCHO];
+    float co2 = vals[SENSOR_CO2];
+
+    if (pm1 < 0.0f || pm1 > 1050.0f) {
+      reject_reason = "PM1.0 out of range"; reject_ch = SENSOR_PM1_0;
+    } else if (pm25 < 0.0f || pm25 > 1050.0f) {
+      reject_reason = "PM2.5 out of range"; reject_ch = SENSOR_PM2_5;
+    } else if (pm4 < 0.0f || pm4 > 1050.0f) {
+      reject_reason = "PM4.0 out of range"; reject_ch = SENSOR_PM4_0;
+    } else if (pm10 < 0.0f || pm10 > 1050.0f) {
+      reject_reason = "PM10 out of range"; reject_ch = SENSOR_PM10_0;
+    } else if (rh < 0.0f || rh > 100.0f) {
+      reject_reason = "RH out of range"; reject_ch = SENSOR_HUMIDITY;
+    } else if (temp_c < -40.0f || temp_c > 125.0f) {
+      reject_reason = "Temp out of range"; reject_ch = SENSOR_TEMP;
+    } else if (voc < 0.0f || voc > 550.0f) {
+      reject_reason = "VOC out of range"; reject_ch = SENSOR_VOC_IDX;
+    } else if (nox < 0.0f || nox > 550.0f) {
+      reject_reason = "NOx out of range"; reject_ch = SENSOR_NOX_IDX;
+    } else if (hcho < 0.0f || hcho > 5500.0f) {
+      reject_reason = "HCHO out of range"; reject_ch = SENSOR_HCHO;
+    } else if (co2 < 0.0f || co2 > 45000.0f) {
+      reject_reason = "CO2 out of range"; reject_ch = SENSOR_CO2;
+    } else if (pm1 > pm25 + 2.0f || pm25 > pm4 + 2.0f || pm4 > pm10 + 2.0f) {
+      reject_reason = "PM hierarchy violation"; reject_ch = SENSOR_PM1_0;
+    }
+  }
+  if (reject_reason) {
+    float bad_val = (reject_ch >= 0 && reject_ch < SENSOR_COUNT) ? vals[reject_ch] : 0.0f;
+    LOG_WRN("SEN69C SANITY REJECT (%s, ch=%d val=%.2f): PM=[%.2f, %.2f, %.2f, %.2f] "
+            "RAW=[%04X %04X %04X %04X %04X %04X %04X %04X %04X %04X]",
+            reject_reason, reject_ch, (double)bad_val,
+            (double)vals[SENSOR_PM1_0],
+            (double)vals[SENSOR_PM2_5],
+            (double)vals[SENSOR_PM4_0],
+            (double)vals[SENSOR_PM10_0],
+            words[0], words[1], words[2], words[3], words[4],
+            words[5], words[6], words[7], words[8], words[9]);
+    return -EIO;
+  }
+
+  memcpy(out_sample->values, vals, sizeof(vals));
+
+  LOG_INF("SEN69C LIVE DATA: CO2=%.0f ppm, PM1=%.1f, PM2.5=%.1f, PM4=%.1f, PM10=%.1f, "
+          "T=%.1f C, RH=%.1f %%, VOC=%.0f, NOx=%.0f, HCHO=%.1f",
+          out_sample->values[SENSOR_CO2],
+          out_sample->values[SENSOR_PM1_0], out_sample->values[SENSOR_PM2_5],
+          out_sample->values[SENSOR_PM4_0], out_sample->values[SENSOR_PM10_0],
           out_sample->values[SENSOR_TEMP], out_sample->values[SENSOR_HUMIDITY],
           out_sample->values[SENSOR_VOC_IDX],
           out_sample->values[SENSOR_NOX_IDX], out_sample->values[SENSOR_HCHO]);

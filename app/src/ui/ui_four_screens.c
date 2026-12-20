@@ -2264,7 +2264,7 @@ int ui_four_screens_init(void)
 	lv_obj_t *lbl_sub = lv_label_create(splash);
 	lv_obj_set_style_text_font(lbl_sub, &lv_font_montserrat_12, 0);
 	lv_obj_set_style_text_color(lbl_sub, lv_color_hex(0x94A3B8), 0);
-	lv_label_set_text(lbl_sub, "v56");
+	lv_label_set_text(lbl_sub, "v57");
 	lv_obj_align(lbl_sub, LV_ALIGN_TOP_MID, 0, is_landscape ? 172 : 188);
 
 	/* Clean 1.5-second boot splash display */

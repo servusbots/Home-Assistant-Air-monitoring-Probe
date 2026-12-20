@@ -24,6 +24,7 @@
 #include <zephyr/net/socket.h>
 #include <zephyr/posix/fcntl.h>
 #include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -582,6 +583,10 @@ static void send_all_entity_definitions(int slot)
 
 static int send_sensor_state_to(int slot, int expected_fd, uint32_t key, float value)
 {
+	if (!isfinite(value)) {
+		LOG_WRN("ESPHome: refusing to publish non-finite float for key 0x%08X", key);
+		return 0;
+	}
 	uint8_t buf[32];
 	struct pb_writer w = { .buf = buf, .cap = sizeof(buf), .len = 0 };
 	pb_put_fixed32(&w, 1, key);

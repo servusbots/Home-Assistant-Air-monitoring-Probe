@@ -1,0 +1,61 @@
+==============================================================================
+                 SERVUS BOTS - AIR QUALITY MONITORING PROBE
+                   FIRMWARE RELEASE v57 (v057) - CHANGELOG
+==============================================================================
+
+Release Date:   December 2026
+Version Tag:    v57 (v057)
+Binary Image:   air_probe_v057.bin (980,648 bytes)
+Binary SHA-256: 498901C220BABDAE513580229A8806BDBE8576BA0372014C844A88DFB0E18B79
+Target Board:   ELEGOO 2.8" ESP32 Touch Display (ESP32-2432S028R / E32R28T)
+Target Sensor:  Sensirion SEN69C-SIN-T (I2C 0x6B, SDA=GPIO27, SCL=GPIO18)
+OS / UI Stack:  Zephyr RTOS v3.7 LTS + LVGL v8.3
+
+------------------------------------------------------------------------------
+WHAT'S NEW & FIXED IN VERSION v57:
+------------------------------------------------------------------------------
+1. FIXED RARE SINGLE-POLL FLOAT CORRUPTION / PM1.0 SPIKE (BUG-016):
+   - Zephyr 3.7 ESP32 Kconfig had CONFIG_CPU_HAS_FPU=y with CONFIG_FPU=n,
+     so hardware FPU registers (f0..f15, FCR, FSR) were NOT saved across
+     preemptive thread switches. When the UI thread preempted the sensor
+     thread mid-__divsf3, PM1.0 could corrupt into a non-0.1 multiple.
+   - Enabled CONFIG_FPU=y and CONFIG_FPU_SHARING=y (verified in
+     _restore_context disassembly: wur.fcr, wur.fsr, lsi f0..f15, BSA=140B).
+
+2. FPU-SAFE THREAD STACK REBALANCING (0 B NET DRAM DELTA):
+   - ui_watchdog_tid: 1024 -> 1536 B (+496 B margin on panic float flush)
+   - logging_stack (CONFIG_LOG_PROCESS_THREAD_STACK_SIZE): 1024 -> 1536 B
+   - sensor_poll_tid: 3072 -> 2560 B (>1.7 KB margin)
+   - net_hass_tid: 5120 -> 4608 B (>3.1 KB margin)
+
+3. ATOMIC SENSOR DECODE & DEFENSE-IN-DEPTH SANITY GUARDS:
+   - Decodes all 10 SEN69C values into a local buffer and commits to
+     out_sample only after passing isfinite(), datasheet physical range
+     bounds, and PM monotonicity checks (+2.0 ug/m3 tolerance).
+   - Logs SEN69C SANITY REJECT with reason, channel, PM floats, and all
+     10 raw uint16 I2C hex words on any rejected frame.
+   - Added isfinite() publish guard in ESPHome send_sensor_state_to().
+   - Expanded SEN69C LIVE DATA UART log to include PM1, PM2.5, PM4, PM10.
+
+4. CLEAN "v57" SPLASH & BOOT BRANDING:
+   - Updated splash badge to "v57" and boot banner to "(v057)". All v56
+     features (Wi-Fi snap-back fix, soft radio reset, RF stability tuning,
+     diagnostic error reasons, HASS Screen Brightness slider, Power Mode &
+     Alerts control, 2-client ESPHome server, IRAM flash guard) remain intact.
+
+------------------------------------------------------------------------------
+MEMORY & LIVE HARDWARE VERIFICATION:
+------------------------------------------------------------------------------
+- FLASH: 988,516 B / 4,194,048 B (23.57%)
+- IRAM (iram0_0_seg): 95,744 B / 235 KB (39.79%)
+- DRAM (dram0_0_seg): 195,456 B / 196,608 B (99.41%, 1,152 B free, 0 B delta)
+- LVGL Font-Metric Gate: ALL_OK = True (29/29 pass, 0 px overflow)
+- Independent Adversarial Code Review: PASS (0 app-scope P0/P1/P2 defects)
+- Deterministic FPU Stress Proof: 400,000/400,000 exact (0 corruptions, 176 preempts)
+- Full Production Regression Suite: ALL_REGRESSION_GATES_PASSED = True
+  (6.4s DHCP, 19 ESPHome entities + roundtrips, 10/10 HTTP /logs, CSV
+  downloads, 404 checks, LiPo 100%, SEN69C 0 errors, SNTP sync, USB export)
+- 2-Hour Live Forensic Soak (7,200.88 s, UART + ESPHome TCP 6053):
+  14,140/14,140 IEEE-754 float32 messages exact (0 ULP mismatch, 0 spikes,
+  0 non-finite, 0 range/hierarchy violations, 0 CRC/I2C/sanity/panic/Wi-Fi
+  disconnects; PM max single-poll step = 0.20 ug/m3; verdict=PASS).

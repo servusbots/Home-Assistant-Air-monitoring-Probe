@@ -1,6 +1,6 @@
 # Servus Bots — Home Assistant Air Quality Monitoring Probe
 
-> **Latest Firmware:** `v56` (`v056`) — [`email_updates/v56/air_probe_v056.bin`](./email_updates/v56/air_probe_v056.bin)  
+> **Latest Firmware:** `v57` (`v057`) — [`email_updates/v57/air_probe_v057.bin`](./email_updates/v57/air_probe_v057.bin)  
 > **Operating System & UI:** Zephyr RTOS (`v3.7.0 LTS`) + Embedded LVGL (`v8.3`)  
 > **Microcontroller:** Dual-Core `ESP32` (`ELEGOO 2.8" ESP32-2432S028R` Yellow CYD & White CYD Plus `E32R28T`)  
 > **Display & Touch:** 2.8" `ILI9341` TFT LCD (`320×240`) + `XPT2046` Resistive Touchscreen  
@@ -15,8 +15,11 @@
 ├── app/                   # Complete Zephyr RTOS C firmware source code & overlays
 ├── west.yml               # Zephyr West workspace manifest (v3.7.0)
 ├── BOM.md                 # Complete Bill of Materials (parts, Digi-Key P/Ns, battery size, M3 screws)
+├── WIRING_GUIDE.md        # Beginner-friendly (age 9+) wiring & 10 kΩ pull-up mod guide
+├── wiring/                # High-resolution wiring diagram (PNG & SVG)
 ├── email_updates/
-│   └── v56/               # Ready-to-flash v56 firmware, 1-click flasher, USB log offloader & User Manual
+│   ├── v57/               # Ready-to-flash v57 firmware, 1-click flasher, USB log offloader & User Manual
+│   └── v56/               # Previous v56 release archive
 ├── enclosure 1/           # Compact Landscape Desktop Enclosure (AP242 .step, editable .sc, renders)
 ├── enclosure 7/           # Dual-Orientation 20°/15° Enclosure w/ 1S LiPo Bay (AP242 .step, editable .sc, renders)
 └── README.md              # This guide
@@ -27,14 +30,14 @@
 ## Quick 1-Click Firmware Update (No Coding Required)
 
 1. Plug your Air Quality Monitoring Probe into a Windows PC using a USB-C data cable.
-2. Open [`email_updates/v56/`](./email_updates/v56/).
-3. Double-click **`FLASH_AIR_PROBE_v56.bat`** (or right-click `flash_v56.ps1` → *Run with PowerShell*).
-4. The standalone flasher automatically detects your probe's COM port and writes firmware `v56` in a few seconds. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash are preserved.
+2. Open [`email_updates/v57/`](./email_updates/v57/).
+3. Double-click **`FLASH_AIR_PROBE_v57.bat`** (or right-click `flash_v57.ps1` → *Run with PowerShell*).
+4. The standalone flasher automatically detects your probe's COM port and writes firmware `v57` in a few seconds. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash are preserved.
 
 **Full Documentation:**
-- Step-by-step update instructions: [`email_updates/v56/README_INSTRUCTIONS.txt`](./email_updates/v56/README_INSTRUCTIONS.txt)
-- Release changelog: [`email_updates/v56/CHANGELOG.md`](./email_updates/v56/CHANGELOG.md)
-- Complete User Manual: [`USER_MANUAL.pdf`](./email_updates/v56/USER_MANUAL.pdf) | [`USER_MANUAL.md`](./email_updates/v56/USER_MANUAL.md) | [`USER_MANUAL.html`](./email_updates/v56/USER_MANUAL.html)
+- Step-by-step update instructions: [`email_updates/v57/README_INSTRUCTIONS.txt`](./email_updates/v57/README_INSTRUCTIONS.txt)
+- Release changelog: [`email_updates/v57/CHANGELOG.md`](./email_updates/v57/CHANGELOG.md)
+- Complete User Manual: [`USER_MANUAL.pdf`](./email_updates/v57/USER_MANUAL.pdf) | [`USER_MANUAL.md`](./email_updates/v57/USER_MANUAL.md) | [`USER_MANUAL.html`](./email_updates/v57/USER_MANUAL.html)
 
 ---
 
@@ -51,7 +54,7 @@ Both enclosure folders include exact analytic **ISO-10303-21 AP242 B-Rep `.step`
 
 ## Hardware Pinout & Home Assistant Integration
 
-> **Building a Probe?** See the complete [**Bill of Materials (`BOM.md`)**](./BOM.md) for exact Amazon and Digi-Key part numbers, `10 kΩ` I²C pull-ups, `1.25 mm` JST kit, Enclosure 7 1S LiPo bay dimensions (`53 × 60 × 6 mm`), and M3 screw specs.
+> **Building a Probe?** See the complete [**Bill of Materials (`BOM.md`)**](./BOM.md) for exact Amazon and Digi-Key part numbers, and follow the beginner-friendly [**Step-by-Step Wiring & Pull-Up Resistor Guide (`WIRING_GUIDE.md`)**](./WIRING_GUIDE.md) with the [**High-Res Wiring Diagram**](./wiring/cyd_sen69c_wiring_diagram.png).
 
 ### Board Wiring Summary
 - **White CYD Plus (`ESP32-2432S028R Plus` / `E32R28T`):** `SEN69C` on `CN3` (`SDA = GPIO 27`, `SCL = GPIO 18`) and `CN4` (`3.3V`, `GND`). Note: `GPIO 18` is atomically multiplexed with MicroSD `SPI3_SCLK` in software.
@@ -76,7 +79,7 @@ Home Assistant automatically discovers the probe via mDNS (`_esphomelib._tcp.loc
 ### Accessing MicroSD Logs
 1. **Automatic Sync to Home Assistant:** Uploads unsynced CSV logs to `POST http://<homeassistant_ip>:8123/api/webhook/air_probe_sync` and renames synced files to `.SYN`.
 2. **Built-in Web Dashboard:** Open `http://<probe_ip>/logs` (e.g., `http://192.168.1.100/logs`) in any browser on your local network.
-3. **USB Serial Offload:** Run [`email_updates/v56/OFFLOAD_SD_LOGS.bat`](./email_updates/v56/OFFLOAD_SD_LOGS.bat) and tap **Export SD to USB** on Screen 5 (`TOOLS`).
+3. **USB Serial Offload:** Run [`email_updates/v57/OFFLOAD_SD_LOGS.bat`](./email_updates/v57/OFFLOAD_SD_LOGS.bat) and tap **Export SD to USB** on Screen 5 (`TOOLS`).
 
 ---
 

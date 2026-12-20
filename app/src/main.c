@@ -52,7 +52,7 @@ void k_sys_fatal_error_handler(unsigned int reason,
  * Monitors main UI thread heartbeat; executes clean warm reboot if UI hangs >
  * 5s
  * ========================================================================== */
-#define WATCHDOG_THREAD_STACK_SIZE 1024
+#define WATCHDOG_THREAD_STACK_SIZE 1536
 #define WATCHDOG_THREAD_PRIORITY 4
 
 static void ui_watchdog_thread_fn(void *p1, void *p2, void *p3) {
@@ -89,7 +89,7 @@ K_THREAD_DEFINE(ui_watchdog_tid, WATCHDOG_THREAD_STACK_SIZE,
 /* ==========================================================================
  * Thread 1: Sensirion SEN69C 5-Second Polling & Appliance Demand Thread
  * ========================================================================== */
-#define SENSOR_THREAD_STACK_SIZE 3072
+#define SENSOR_THREAD_STACK_SIZE 2560
 #define SENSOR_THREAD_PRIORITY 5
 
 static void sensor_poll_thread_fn(void *p1, void *p2, void *p3) {
@@ -136,7 +136,7 @@ K_THREAD_DEFINE(sensor_poll_tid, SENSOR_THREAD_STACK_SIZE,
 /* ==========================================================================
  * Thread 2: Wi-Fi, SNTP Clock Sync, ESPHome Native API & HTTP Log Server
  * ========================================================================== */
-#define NET_THREAD_STACK_SIZE 5120
+#define NET_THREAD_STACK_SIZE 4608
 #define NET_THREAD_PRIORITY 7
 
 #define WIFI_MAX_AUTO_ATTEMPTS 2
@@ -376,7 +376,7 @@ K_THREAD_DEFINE(net_hass_tid, NET_THREAD_STACK_SIZE, net_hass_thread_fn, NULL,
  * Main Thread: Hardware Init, 5-Screen LVGL Loop & Power Manager Tick
  * ========================================================================== */
 int main(void) {
-  LOG_INF("=== Starting CYD + Sensirion SEN69C Unified Air Quality Probe (v056) ===");
+  LOG_INF("=== Starting CYD + Sensirion SEN69C Unified Air Quality Probe (v057) ===");
 
   /* 0. Optional LiPo Battery ADC Init & Critical Deep-Sleep Wake Guard */
   (void)battery_mgr_init();
