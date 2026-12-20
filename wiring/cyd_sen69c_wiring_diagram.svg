@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 980" width="1560" height="980" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <pattern id="bgGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#112240"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="resBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <filter id="glowRed" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#ef4444" flood-opacity="0.55"/>
+    </filter>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1560" height="980" fill="#0b1120"/>
+  <rect width="1560" height="980" fill="url(#bgGrid)"/>
+
+  <!-- Title Banner -->
+  <rect x="24" y="18" width="1512" height="90" rx="14" fill="url(#headerGrad)" stroke="#334155" stroke-width="2" filter="url(#cardShadow)"/>
+  <rect x="44" y="34" width="148" height="28" rx="6" fill="#06b6d4"/>
+  <text x="118" y="53" text-anchor="middle" fill="#082f49" font-size="14" font-weight="800" letter-spacing="0.8">I²C @ 0x6B • 3.3V</text>
+  <text x="208" y="55" fill="#f8fafc" font-size="21.5" font-weight="800" letter-spacing="0.3">SERVUS BOTS AIR PROBE — WIRING &amp; 10 kΩ PULL-UP DIAGRAM</text>
+  <text x="44" y="88" fill="#cbd5e1" font-size="16" font-weight="500">ELEGOO White CYD Plus (E32R28T / ESP32-2432S028R Plus)  ↔  Sensirion SEN69C (JST GHR-06V-S)  •  Beginner Step-by-Step Build Sheet</text>
+  <rect x="1188" y="34" width="328" height="54" rx="10" fill="#450a0a" stroke="#ef4444" stroke-width="2.2"/>
+  <text x="1352" y="56" text-anchor="middle" fill="#fca5a5" font-size="14" font-weight="800">⚠ STRICTLY 3.3 VOLTS ONLY</text>
+  <text x="1352" y="76" text-anchor="middle" fill="#fecaca" font-size="12.5" font-weight="600">NEVER use CN2 (5V) — it destroys the sensor!</text>
+
+  <!-- ==================== LEFT PANEL: WHITE CYD PLUS BOARD ==================== -->
+  <rect x="24" y="128" width="490" height="716" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2" filter="url(#cardShadow)"/>
+  <text x="48" y="160" fill="#38bdf8" font-size="19" font-weight="800">1. DISPLAY BOARD (BACK VIEW)</text>
+  <text x="48" y="182" fill="#94a3b8" font-size="13.5" font-weight="600">ELEGOO White CYD Plus (E32R28T) — Place face-down, USB-C on LEFT</text>
+
+  <!-- PCB Outline -->
+  <rect x="64" y="218" width="424" height="456" rx="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+  <!-- Corner Mounting Holes -->
+  <circle cx="86" cy="240" r="10" fill="#0f172a" stroke="#cbd5e1" stroke-width="3"/>
+  <circle cx="466" cy="240" r="10" fill="#0f172a" stroke="#cbd5e1" stroke-width="3"/>
+  <circle cx="86" cy="652" r="10" fill="#0f172a" stroke="#cbd5e1" stroke-width="3"/>
+  <circle cx="466" cy="652" r="10" fill="#0f172a" stroke="#cbd5e1" stroke-width="3"/>
+
+  <!-- USB-C Port on Left Edge -->
+  <rect x="46" y="388" width="38" height="68" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/>
+  <text x="65" y="426" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800" transform="rotate(-90 65 426)">USB-C</text>
+
+  <!-- ESP32 Metal Shield (Center-Right Lower) -->
+  <rect x="292" y="438" width="160" height="176" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+  <text x="372" y="514" text-anchor="middle" fill="#1e293b" font-size="15" font-weight="800">ESP32-WROOM-32E</text>
+  <text x="372" y="536" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">Metal RF Shield</text>
+  <text x="372" y="556" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="700">Keep bare wires away!</text>
+
+  <!-- MicroSD Slot -->
+  <rect x="138" y="458" width="118" height="114" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+  <text x="197" y="520" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">MicroSD</text>
+  <text x="197" y="538" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700">(Optional)</text>
+
+  <!-- TOP EDGE: CN1 (Speaker - DO NOT USE) -->
+  <rect x="92" y="238" width="66" height="58" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="98" y1="244" x2="152" y2="290" stroke="#dc2626" stroke-width="3"/>
+  <line x1="152" y1="244" x2="98" y2="290" stroke="#dc2626" stroke-width="3"/>
+  <text x="125" y="229" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="800">CN1 (2P)</text>
+  <text x="125" y="311" text-anchor="middle" fill="#b91c1c" font-size="10.5" font-weight="800">SPEAKER ONLY</text>
+  <text x="125" y="324" text-anchor="middle" fill="#dc2626" font-size="10" font-weight="700">DO NOT USE</text>
+
+  <!-- TOP EDGE: CN3 (4-Pin 1.25mm DATA SOCKET) -->
+  <rect x="180" y="236" width="128" height="62" rx="6" fill="#0f172a" stroke="#06b6d4" stroke-width="3"/>
+  <text x="244" y="210" text-anchor="middle" fill="#0284c7" font-size="13" font-weight="800">CN3 • DATA (4P)</text>
+  <!-- 4 Pins Left -> Right: 27(SDA), 18(SCL), 19(EMPTY), 23(EMPTY) -->
+  <rect x="190" y="248" width="22" height="36" rx="3" fill="#0891b2" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="201" y="271" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
+  <rect x="219" y="248" width="22" height="36" rx="3" fill="#d97706" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="230" y="271" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">2</text>
+  <rect x="248" y="248" width="22" height="36" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+  <text x="259" y="271" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">3</text>
+  <rect x="277" y="248" width="22" height="36" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+  <text x="288" y="271" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">4</text>
+  <!-- Silkscreen Labels below CN3 -->
+  <text x="201" y="313" text-anchor="middle" fill="#0e7490" font-size="10.5" font-weight="800">27</text>
+  <text x="201" y="326" text-anchor="middle" fill="#0891b2" font-size="9.5" font-weight="800">SDA</text>
+  <text x="230" y="313" text-anchor="middle" fill="#b45309" font-size="10.5" font-weight="800">18</text>
+  <text x="230" y="326" text-anchor="middle" fill="#d97706" font-size="9.5" font-weight="800">SCL</text>
+  <text x="259" y="313" text-anchor="middle" fill="#475569" font-size="9.5" font-weight="700">19</text>
+  <text x="259" y="325" text-anchor="middle" fill="#64748b" font-size="8.5" font-weight="700">open</text>
+  <text x="288" y="313" text-anchor="middle" fill="#475569" font-size="9.5" font-weight="700">23</text>
+  <text x="288" y="325" text-anchor="middle" fill="#64748b" font-size="8.5" font-weight="700">open</text>
+
+  <!-- TOP EDGE: CN4 (4-Pin 1.25mm POWER SOCKET) -->
+  <rect x="328" y="236" width="128" height="62" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="3"/>
+  <text x="392" y="210" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="800">CN4 • POWER (4P)</text>
+  <!-- 4 Pins Left -> Right matching real PCB photo: GND | IO22 | IO35 | 3V3• -->
+  <rect x="338" y="248" width="22" height="36" rx="3" fill="#1e293b" stroke="#f8fafc" stroke-width="1.8"/>
+  <text x="349" y="271" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">4</text>
+  <rect x="367" y="248" width="22" height="36" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+  <text x="378" y="271" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">3</text>
+  <rect x="396" y="248" width="22" height="36" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+  <text x="407" y="271" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">2</text>
+  <rect x="425" y="248" width="22" height="36" rx="3" fill="#dc2626" stroke="#fca5a5" stroke-width="1.8"/>
+  <text x="436" y="271" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
+  <circle cx="452" cy="292" r="4" fill="#0f172a"/>
+  <!-- Silkscreen Labels below CN4 -->
+  <text x="349" y="313" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">GND</text>
+  <text x="349" y="325" text-anchor="middle" fill="#334155" font-size="9" font-weight="800">Black</text>
+  <text x="378" y="313" text-anchor="middle" fill="#475569" font-size="9.5" font-weight="700">22</text>
+  <text x="378" y="325" text-anchor="middle" fill="#64748b" font-size="8.5" font-weight="700">open</text>
+  <text x="407" y="313" text-anchor="middle" fill="#475569" font-size="9.5" font-weight="700">35</text>
+  <text x="407" y="325" text-anchor="middle" fill="#64748b" font-size="8.5" font-weight="700">open</text>
+  <text x="436" y="313" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="800">3V3•</text>
+  <text x="436" y="325" text-anchor="middle" fill="#dc2626" font-size="9" font-weight="800">Red</text>
+
+  <!-- Clear Board-to-Edge Connector Legend -->
+  <rect x="86" y="346" width="380" height="72" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+  <text x="102" y="369" fill="#e2e8f0" font-size="12" font-weight="800">HOW TO FILL YOUR TWO 4-PIN 1.25mm PLUGS:</text>
+  <text x="102" y="390" fill="#22d3ee" font-size="11.5" font-weight="700">• CN3: Left = SDA (27), 2nd = SCL (18), 2 right empty</text>
+  <text x="102" y="408" fill="#fca5a5" font-size="11.5" font-weight="700">• CN4: Left = GND, Right (•) = 3V3, 2 middle empty</text>
+
+  <!-- BOTTOM EDGE: JP2 (Optional Battery) -->
+  <rect x="96" y="598" width="90" height="50" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+  <text x="141" y="618" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="800">JP2 (BAT)</text>
+  <text x="141" y="633" text-anchor="middle" fill="#b45309" font-size="9.5" font-weight="700">2P 1.25mm</text>
+  <text x="141" y="644" text-anchor="middle" fill="#92400e" font-size="9" font-weight="700">Check + / −!</text>
+
+  <!-- BOTTOM EDGE: CN2 (5V DANGER!) -->
+  <rect x="200" y="594" width="128" height="58" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="2.8" stroke-dasharray="5,3"/>
+  <text x="264" y="615" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="800">⚠ CN2 (UART)</text>
+  <text x="264" y="631" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="800">5V — DANGER!</text>
+  <text x="264" y="645" text-anchor="middle" fill="#f87171" font-size="9.5" font-weight="700">NEVER PLUG IN</text>
+
+  <!-- Orientation Hint Box (Bottom of Left Panel) -->
+  <rect x="48" y="694" width="442" height="128" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="64" y="720" fill="#fbbf24" font-size="13.5" font-weight="800">OPTIONAL 1S LiPo BATTERY (ENCLOSURE 7 ONLY)</text>
+  <text x="64" y="744" fill="#e2e8f0" font-size="12">• Plugs into <tspan font-weight="800" fill="#fbbf24">JP2</tspan> (2P 1.25mm) — USB-C charges it automatically.</text>
+  <text x="64" y="766" fill="#e2e8f0" font-size="12">• Max bay: <tspan font-weight="800" fill="#38bdf8">53.0 (W) × 60.0 (H) × 6.0 mm (T)</tspan> (leads UP).</text>
+  <text x="64" y="788" fill="#fca5a5" font-size="12" font-weight="700">• Match Red (+) &amp; Black (−) to silkscreen BEFORE plugging!</text>
+  <text x="64" y="809" fill="#94a3b8" font-size="11">  (If reversed, lift the plastic clip and swap the two pins.)</text>
+
+  <!-- ==================== CENTER PANEL: SPLICE & 10 kΩ PULL-UP MOD ==================== -->
+  <rect x="536" y="128" width="528" height="716" rx="14" fill="#0f172a" stroke="#eab308" stroke-width="2" filter="url(#cardShadow)"/>
+  <text x="560" y="160" fill="#facc15" font-size="19" font-weight="800">2. SPLICE &amp; TWO 10 kΩ PULL-UP RESISTORS</text>
+  <text x="560" y="182" fill="#94a3b8" font-size="13.5" font-weight="600">Solder R1 and R2 between +3.3V and SDA / SCL, then heat-shrink every joint</text>
+
+  <!-- Splice Zone Inner Background -->
+  <rect x="560" y="206" width="480" height="458" rx="12" fill="#020617" stroke="#334155" stroke-width="1.5"/>
+  <text x="800" y="232" text-anchor="middle" fill="#64748b" font-size="12" font-weight="800" letter-spacing="1.2">HEAT-SHRINK OVER ALL 4 SOLDER JOINTS</text>
+
+  <!-- Wire Entry Labels (Left side of center panel) -->
+  <rect x="572" y="266" width="112" height="32" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="628" y="287" text-anchor="middle" fill="#fecaca" font-size="12.5" font-weight="800">CN4 • 3V3</text>
+
+  <rect x="572" y="396" width="112" height="32" rx="6" fill="#083344" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="628" y="417" text-anchor="middle" fill="#a5f3fc" font-size="12.5" font-weight="800">CN3 • SDA (27)</text>
+
+  <rect x="572" y="486" width="112" height="32" rx="6" fill="#451a03" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="628" y="507" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="800">CN3 • SCL (18)</text>
+
+  <rect x="572" y="576" width="112" height="32" rx="6" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="628" y="597" text-anchor="middle" fill="#f1f5f9" font-size="12.5" font-weight="800">CN4 • GND</text>
+
+  <!-- Wire Exit Labels (Right side of center panel -> GHR-06V) -->
+  <rect x="916" y="266" width="112" height="32" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="972" y="287" text-anchor="middle" fill="#fecaca" font-size="12.5" font-weight="800">Pin 1 • VDD</text>
+
+  <rect x="916" y="396" width="112" height="32" rx="6" fill="#083344" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="972" y="417" text-anchor="middle" fill="#a5f3fc" font-size="12.5" font-weight="800">Pin 3 • SDA</text>
+
+  <rect x="916" y="486" width="112" height="32" rx="6" fill="#451a03" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="972" y="507" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="800">Pin 4 • SCL</text>
+
+  <rect x="916" y="576" width="112" height="32" rx="6" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="972" y="597" text-anchor="middle" fill="#f1f5f9" font-size="12.5" font-weight="800">Pin 2 • GND</text>
+
+  <!-- 4 MAIN HORIZONTAL BUS WIRES -->
+  <!-- RED: +3.3V -->
+  <line x1="684" y1="282" x2="916" y2="282" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+  <!-- CYAN: SDA -->
+  <line x1="684" y1="412" x2="916" y2="412" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
+  <!-- AMBER: SCL -->
+  <line x1="684" y1="502" x2="916" y2="502" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
+  <!-- SLATE/WHITE: GND (with thin white highlight so clearly visible on dark bg) -->
+  <line x1="684" y1="592" x2="916" y2="592" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
+  <line x1="684" y1="592" x2="916" y2="592" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- R1 (10 kΩ): 3.3V (X=752, Y=282) -> SDA (X=752, Y=412) -->
+  <line x1="752" y1="282" x2="752" y2="412" stroke="#e2e8f0" stroke-width="3.2"/>
+  <rect x="736" y="315" width="32" height="64" rx="10" fill="url(#resBody)" stroke="#78350f" stroke-width="2"/>
+  <!-- 4-band 10k color bands: Brown, Black, Orange, Gold -->
+  <rect x="737" y="325" width="30" height="6" fill="#78350f"/>
+  <rect x="737" y="337" width="30" height="6" fill="#0f172a"/>
+  <rect x="737" y="349" width="30" height="6" fill="#ea580c"/>
+  <rect x="737" y="365" width="30" height="5" fill="#facc15" stroke="#a16207" stroke-width="0.6"/>
+  <text x="728" y="343" text-anchor="end" fill="#facc15" font-size="14" font-weight="800">R1</text>
+  <text x="728" y="360" text-anchor="end" fill="#fde68a" font-size="12.5" font-weight="700">10 kΩ</text>
+
+  <!-- R2 (10 kΩ): 3.3V (X=856, Y=282) -> SCL (X=856, Y=502) -->
+  <line x1="856" y1="282" x2="856" y2="399" stroke="#e2e8f0" stroke-width="3.2"/>
+  <!-- Little bridge arc where R2 leg jumps OVER SDA wire (NO CONNECTION!) -->
+  <rect x="850" y="401" width="12" height="22" fill="#020617"/>
+  <path d="M 856 399 A 13 13 0 0 1 856 425" fill="none" stroke="#e2e8f0" stroke-width="3.4"/>
+  <line x1="856" y1="425" x2="856" y2="502" stroke="#e2e8f0" stroke-width="3.2"/>
+  <rect x="840" y="315" width="32" height="64" rx="10" fill="url(#resBody)" stroke="#78350f" stroke-width="2"/>
+  <!-- 4-band 10k color bands: Brown, Black, Orange, Gold -->
+  <rect x="841" y="325" width="30" height="6" fill="#78350f"/>
+  <rect x="841" y="337" width="30" height="6" fill="#0f172a"/>
+  <rect x="841" y="349" width="30" height="6" fill="#ea580c"/>
+  <rect x="841" y="365" width="30" height="5" fill="#facc15" stroke="#a16207" stroke-width="0.6"/>
+  <text x="880" y="343" fill="#facc15" font-size="14" font-weight="800">R2</text>
+  <text x="880" y="360" fill="#fde68a" font-size="12.5" font-weight="700">10 kΩ</text>
+  <text x="875" y="446" fill="#94a3b8" font-size="10.5" font-weight="700">hop over SDA</text>
+  <text x="875" y="459" fill="#94a3b8" font-size="10" font-weight="600">(do NOT touch!)</text>
+
+  <!-- R2 leg gap cleanly keeps cyan SDA continuous underneath — restore SDA segment behind bridge -->
+  <line x1="846" y1="412" x2="866" y2="412" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 856 399 A 13 13 0 0 1 856 425" fill="none" stroke="#e2e8f0" stroke-width="3.6"/>
+  <!-- Solder Dot Nodes (Glowing rings) -->
+  <!-- Node A: 3.3V Splice (both resistor top legs + CN4 3V3 + SEN Pin 1) -->
+  <circle cx="752" cy="282" r="9" fill="#fde047" stroke="#ef4444" stroke-width="3"/>
+  <circle cx="856" cy="282" r="9" fill="#fde047" stroke="#ef4444" stroke-width="3"/>
+  <text x="804" y="264" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="800">JOINT 1: 3.3V + R1 &amp; R2 tops</text>
+
+  <!-- Node B: SDA Splice -->
+  <circle cx="752" cy="412" r="9" fill="#fde047" stroke="#22d3ee" stroke-width="3"/>
+  <text x="752" y="442" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="800">JOINT 2: SDA + R1</text>
+
+  <!-- Node C: SCL Splice -->
+  <circle cx="856" cy="502" r="9" fill="#fde047" stroke="#fbbf24" stroke-width="3"/>
+  <text x="856" y="532" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">JOINT 3: SCL + R2</text>
+
+  <!-- Node D: GND Straight Splice -->
+  <circle cx="804" cy="592" r="9" fill="#fde047" stroke="#cbd5e1" stroke-width="3"/>
+  <text x="804" y="622" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="800">JOINT 4: GND straight through</text>
+
+  <!--Resistor Color Code Guide (inside Center Panel bottom) -->
+  <rect x="560" y="682" width="480" height="140" rx="10" fill="#1e293b" stroke="#eab308" stroke-width="1.6"/>
+  <text x="580" y="708" fill="#facc15" font-size="14" font-weight="800">HOW TO SPOT A 10 kΩ RESISTOR (COLOR BANDS)</text>
+  <text x="580" y="732" fill="#e2e8f0" font-size="12.5" font-weight="700">4-Band (5%):  Brown  •  Black  •  Orange  •  Gold</text>
+  <text x="580" y="753" fill="#cbd5e1" font-size="12.5" font-weight="700">5-Band (1%):  Brown  •  Black  •  Black  •  Red  •  Brown</text>
+  <line x1="580" y1="768" x2="1020" y2="768" stroke="#334155" stroke-width="1"/>
+  <text x="580" y="790" fill="#a5f3fc" font-size="12.5" font-weight="700">Why 2 resistors? Think of them as gentle "pull-up springs"</text>
+  <text x="580" y="809" fill="#94a3b8" font-size="12">that keep SDA &amp; SCL crisp so the ESP32 and SEN69C talk cleanly!</text>
+
+  <!-- ==================== CONNECTING ARROWS: BOARD -> SPLICE ==================== -->
+  <path d="M 456 266 C 500 266, 514 282, 572 282" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 514 412 L 572 412" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="514" cy="412" r="4" fill="#22d3ee"/>
+  <path d="M 514 502 L 572 502" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="514" cy="502" r="4" fill="#fbbf24"/>
+  <path d="M 514 592 L 572 592" fill="none" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="514" cy="592" r="4" fill="#cbd5e1"/>
+
+  <!-- Small Connector Badges between Panel 1 & 2 -->
+  <text x="524" y="255" text-anchor="middle" fill="#fca5a5" font-size="10.5" font-weight="800">CN4</text>
+  <text x="524" y="402" text-anchor="middle" fill="#67e8f9" font-size="10.5" font-weight="800">CN3</text>
+  <text x="524" y="492" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="800">CN3</text>
+  <text x="524" y="582" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="800">CN4</text>
+
+  <!-- ==================== RIGHT PANEL: SENSIRION SEN69C & GHR-06V ==================== -->
+  <rect x="1086" y="128" width="450" height="716" rx="14" fill="#0f172a" stroke="#10b981" stroke-width="2" filter="url(#cardShadow)"/>
+  <text x="1110" y="160" fill="#34d399" font-size="19" font-weight="800">3. SEN69C SENSOR &amp; GHR-06V PLUG</text>
+  <text x="1110" y="182" fill="#94a3b8" font-size="13.5" font-weight="600">Hold plug with LOCKING TAB UP, wires facing you (Left → Right)</text>
+
+  <!-- Plug Visual (Top Right) -->
+  <rect x="1114" y="210" width="394" height="106" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/>
+  <!-- Locking Tab -->
+  <rect x="1256" y="198" width="110" height="18" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+  <text x="1311" y="211" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">LOCKING TAB UP ▲</text>
+
+  <!-- 6 Pins Left -> Right -->
+  <!-- Pin 1: VDD (Red) -->
+  <rect x="1132" y="232" width="52" height="58" rx="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+  <text x="1158" y="256" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">1</text>
+  <text x="1158" y="274" text-anchor="middle" fill="#fee2e2" font-size="11" font-weight="800">VDD</text>
+  <text x="1158" y="305" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="800">Red*</text>
+
+  <!-- Pin 2: GND (Green on SparkFun 23353!) -->
+  <rect x="1194" y="232" width="52" height="58" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+  <text x="1220" y="256" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="800">2</text>
+  <text x="1220" y="274" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="800">GND</text>
+  <text x="1220" y="305" text-anchor="middle" fill="#15803d" font-size="10" font-weight="800">Green*</text>
+
+  <!-- Pin 3: SDA (Orange on SparkFun 23353!) -->
+  <rect x="1256" y="232" width="52" height="58" rx="6" fill="#0891b2" stroke="#164e63" stroke-width="2"/>
+  <text x="1282" y="256" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">3</text>
+  <text x="1282" y="274" text-anchor="middle" fill="#cffafe" font-size="11" font-weight="800">SDA</text>
+  <text x="1282" y="305" text-anchor="middle" fill="#c2410c" font-size="10" font-weight="800">Orange*</text>
+
+  <!-- Pin 4: SCL (Blue on SparkFun 23353!) -->
+  <rect x="1318" y="232" width="52" height="58" rx="6" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+  <text x="1344" y="256" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">4</text>
+  <text x="1344" y="274" text-anchor="middle" fill="#fef3c7" font-size="11" font-weight="800">SCL</text>
+  <text x="1344" y="305" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="800">Blue*</text>
+
+  <!-- Pin 5: GND internal - CAP -->
+  <rect x="1380" y="232" width="52" height="58" rx="6" fill="#64748b" stroke="#334155" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="1406" y="256" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">5</text>
+  <text x="1406" y="274" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="800">CAP</text>
+  <text x="1406" y="305" text-anchor="middle" fill="#a16207" font-size="10" font-weight="800">Yellow*</text>
+
+  <!-- Pin 6: VDD internal - CAP (NEVER GROUND!) -->
+  <rect x="1442" y="232" width="52" height="58" rx="6" fill="#991b1b" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="1468" y="256" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">6</text>
+  <text x="1468" y="274" text-anchor="middle" fill="#fecaca" font-size="10" font-weight="800">CAP</text>
+  <text x="1468" y="305" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">Black*</text>
+
+  <!-- Connecting arrows Center -> Right -->
+  <line x1="1028" y1="282" x2="1086" y2="282" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+  <line x1="1028" y1="412" x2="1086" y2="412" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+  <line x1="1028" y1="502" x2="1086" y2="502" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+  <line x1="1028" y1="592" x2="1086" y2="592" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Pin-by-Pin Table Card -->
+  <rect x="1114" y="336" width="394" height="252" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="1130" y="362" fill="#34d399" font-size="13.5" font-weight="800">SEN69C PIN TABLE (OFFICIAL DATASHEET)</text>
+
+  <!-- Table rows -->
+  <line x1="1126" y1="373" x2="1496" y2="373" stroke="#475569" stroke-width="1"/>
+  <text x="1132" y="395" fill="#fca5a5" font-size="13" font-weight="800">Pin 1</text>
+  <text x="1186" y="395" fill="#f8fafc" font-size="13" font-weight="700">VDD (+3.3V)</text>
+  <text x="1296" y="395" fill="#cbd5e1" font-size="12.5">→ CN4 Far-Right + R1/R2</text>
+
+  <line x1="1126" y1="408" x2="1496" y2="408" stroke="#334155" stroke-width="1"/>
+  <text x="1132" y="430" fill="#e2e8f0" font-size="13" font-weight="800">Pin 2</text>
+  <text x="1186" y="430" fill="#f8fafc" font-size="13" font-weight="700">GND</text>
+  <text x="1296" y="430" fill="#cbd5e1" font-size="12.5">→ CN4 Far-Left (GND)</text>
+
+  <line x1="1126" y1="443" x2="1496" y2="443" stroke="#334155" stroke-width="1"/>
+  <text x="1132" y="465" fill="#67e8f9" font-size="13" font-weight="800">Pin 3</text>
+  <text x="1186" y="465" fill="#f8fafc" font-size="13" font-weight="700">SDA (Data)</text>
+  <text x="1296" y="465" fill="#cbd5e1" font-size="12.5">→ CN3 Far-Left (27) + R1</text>
+
+  <line x1="1126" y1="478" x2="1496" y2="478" stroke="#334155" stroke-width="1"/>
+  <text x="1132" y="500" fill="#fde68a" font-size="13" font-weight="800">Pin 4</text>
+  <text x="1186" y="500" fill="#f8fafc" font-size="13" font-weight="700">SCL (Clock)</text>
+  <text x="1296" y="500" fill="#cbd5e1" font-size="12.5">→ CN3 2nd-Left (18) + R2</text>
+
+  <line x1="1126" y1="513" x2="1496" y2="513" stroke="#334155" stroke-width="1"/>
+  <text x="1132" y="535" fill="#94a3b8" font-size="13" font-weight="800">Pin 5</text>
+  <text x="1186" y="535" fill="#cbd5e1" font-size="13" font-weight="700">GND (internal)</text>
+  <text x="1296" y="535" fill="#94a3b8" font-size="12">Trim &amp; cap separately</text>
+
+  <line x1="1126" y1="548" x2="1496" y2="548" stroke="#334155" stroke-width="1"/>
+  <text x="1132" y="570" fill="#f87171" font-size="13" font-weight="800">Pin 6</text>
+  <text x="1186" y="570" fill="#fca5a5" font-size="13" font-weight="700">VDD (internal)</text>
+  <text x="1296" y="570" fill="#fca5a5" font-size="12" font-weight="700">Cap! DO NOT ground!</text>
+
+  <!-- BIG SPARKFUN CAB-23353 COLOR WARNING -->
+  <rect x="1114" y="608" width="394" height="148" rx="10" fill="#450a0a" stroke="#ef4444" stroke-width="2.5" filter="url(#glowRed)"/>
+  <text x="1132" y="636" fill="#fde047" font-size="14" font-weight="800">⚠ *SPARKFUN 23353 WIRE COLOR WARNING!</text>
+  <text x="1132" y="661" fill="#f8fafc" font-size="12.5" font-weight="700">Do NOT trust wire colors blindly — always count</text>
+  <text x="1132" y="680" fill="#f8fafc" font-size="12.5" font-weight="700">Pins 1 → 6 from LEFT to RIGHT (tab UP)!</text>
+  <text x="1132" y="707" fill="#fecaca" font-size="12.5">On SparkFun CAB-23353 (<tspan font-weight="800">1568-23353-ND</tspan>):</text>
+  <text x="1132" y="728" fill="#fef08a" font-size="12.5" font-weight="800">• Black wire is Pin 6 (3.3V VDD), NOT Ground!</text>
+  <text x="1132" y="746" fill="#86efac" font-size="12.5" font-weight="800">• Green wire is Pin 2 (GND). Batch colors can vary.</text>
+
+  <!-- Small Reminder Box -->
+  <rect x="1114" y="772" width="394" height="50" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="1311" y="794" text-anchor="middle" fill="#a7f3d0" font-size="12.5" font-weight="800">TIP: Pins 5 &amp; 6 are already wired inside the SEN69C!</text>
+  <text x="1311" y="812" text-anchor="middle" fill="#d1fae5" font-size="11.5">Snip them short &amp; cap each wire tip separately with heat-shrink.</text>
+
+  <!-- ==================== BOTTOM 4-BOX SAFETY CHECKLIST ==================== -->
+  <rect x="24" y="866" width="360" height="90" rx="12" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+  <circle cx="58" cy="911" r="20" fill="#dc2626"/>
+  <text x="58" y="917" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="800">1</text>
+  <text x="90" y="902" fill="#fecaca" font-size="15" font-weight="800">3.3V ONLY (CN4)</text>
+  <text x="90" y="925" fill="#cbd5e1" font-size="12.5">Never plug into CN2 (5V) or</text>
+  <text x="90" y="942" fill="#cbd5e1" font-size="12.5">CN1 (speaker audio jack).</text>
+
+  <rect x="408" y="866" width="360" height="90" rx="12" fill="#1e293b" stroke="#eab308" stroke-width="2"/>
+  <circle cx="442" cy="911" r="20" fill="#ca8a04"/>
+  <text x="442" y="917" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="800">2</text>
+  <text x="474" y="902" fill="#fef08a" font-size="15" font-weight="800">TWO 10 kΩ PULL-UPS</text>
+  <text x="474" y="925" fill="#cbd5e1" font-size="12.5">One from 3.3V → SDA, one</text>
+  <text x="474" y="942" fill="#cbd5e1" font-size="12.5">from 3.3V → SCL. No touching!</text>
+
+  <rect x="792" y="866" width="360" height="90" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="826" cy="911" r="20" fill="#0284c7"/>
+  <text x="826" y="917" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="800">3</text>
+  <text x="858" y="902" fill="#bae6fd" font-size="15" font-weight="800">COUNT PINS 1 → 6</text>
+  <text x="858" y="925" fill="#cbd5e1" font-size="12.5">Cap Pin 5 &amp; Pin 6 separately.</text>
+  <text x="858" y="942" fill="#cbd5e1" font-size="12.5">Never connect Pin 6 to GND!</text>
+
+  <rect x="1176" y="866" width="360" height="90" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+  <circle cx="1210" cy="911" r="20" fill="#059669"/>
+  <text x="1210" y="917" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="800">4</text>
+  <text x="1242" y="902" fill="#a7f3d0" font-size="15" font-weight="800">COVER EVERY JOINT</text>
+  <text x="1242" y="925" fill="#cbd5e1" font-size="12.5">Heat-shrink all 4 joints +</text>
+  <text x="1242" y="942" fill="#cbd5e1" font-size="12.5">resistor legs. Zero bare metal!</text>
+</svg>

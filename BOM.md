@@ -60,20 +60,23 @@ Standard M3 machine or thread-forming screws thread directly into the `Ø 2.60 m
 | :--- | :--- | :--- |
 | **USB-C Power/Data Cable** | **Straight USB-C** (Enclosure 1)<br>**90° Right-Angle USB-C** (Enclosure 7, plug body ≤ `14 × 18 × 17 mm`) | Use a data-capable cable for flashing and USB SD log offload |
 | **MicroSD Card** | FAT32 formatted, ≤ 32 GB | Optional; enables offline FIFO CSV logging when off Wi-Fi |
+| **Heat-Shrink Tubing / Electrical Tape** | `2 mm` and `4 mm` heat-shrink (or tape) | Required to insulate all 4 solder joints and cap `SEN69C` Pins 5 & 6 |
 | **3D-Printing Filament** | **PETG** or **ASA** *(recommended over PLA)* | Better thermal stability around the warm display and electronics bay |
 
 ---
 
 ## 5. Quick Wiring Reference (`E32R28T` White CYD Plus ↔ `SEN69C`)
 
+> **Need Step-by-Step Instructions?** See the beginner-friendly [**Wiring & `10 kΩ` Pull-Up Resistor Guide (`WIRING_GUIDE.md`)**](./WIRING_GUIDE.md) and high-resolution [**Wiring Diagram**](./wiring/cyd_sen69c_wiring_diagram.png).
+
 | `SEN69C` Pin (`GHR-06V-S`) | Signal | `E32R28T` Board Connection | Notes |
 | :---: | :---: | :--- | :--- |
-| **Pin 1** | `VDD` (+3.3 V) | **`CN4` Pin 1** | Regulated `+3.3 V DC` |
-| **Pin 2** | `GND` | **`CN4` Pin 4** | Common ground |
-| **Pin 3** | `SDA` | **`CN3` Pin 1 (`GPIO 27`)** | Add **`10 kΩ` pull-up resistor** to `3.3 V` |
-| **Pin 4** | `SCL` | **`CN3` Pin 2 (`GPIO 18`)** | Add **`10 kΩ` pull-up resistor** to `3.3 V` |
-| **Pin 5** | `SEL` | **Tie to `GND` (Pin 2)** | Selects I²C mode (`0x6B`) |
-| **Pin 6** | `NC` | *Leave unconnected* | Not connected |
+| **Pin 1** | `VDD` (+3.3 V) | **`CN4` Pin 1 (Far-Right, `3V3 •`)** | Regulated `+3.3 V DC` + both `10 kΩ` top legs |
+| **Pin 2** | `GND` | **`CN4` Pin 4 (Far-Left, `GND`)** | Common ground *(Green wire on SparkFun `23353`)* |
+| **Pin 3** | `SDA` | **`CN3` Pin 1 (Far-Left, `GPIO 27`)** | Add **`10 kΩ` pull-up resistor** to `3.3 V` |
+| **Pin 4** | `SCL` | **`CN3` Pin 2 (2nd-Left, `GPIO 18`)** | Add **`10 kΩ` pull-up resistor** to `3.3 V` |
+| **Pin 5** | `GND` *(Internal)* | *Trim & cap separately* | Internally tied to Pin 2 |
+| **Pin 6** | `VDD` *(Internal)* | *Trim & cap separately* | Internally tied to Pin 1 — **DO NOT ground!** *(Black wire on SparkFun `23353`!)* |
 
 > [!WARNING]
 > **3.3 V ONLY — Never Connect to `CN2` (5 V VBUS):** Connecting the Sensirion `SEN69C` to a `5 V` rail will permanently damage the sensor. Always power the sensor from **`CN4` Pin 1 (`3.3 V`)**.
