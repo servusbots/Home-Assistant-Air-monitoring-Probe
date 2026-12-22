@@ -1,6 +1,6 @@
 # Servus Bots — Home Assistant Air Quality Monitoring Probe
 
-> **Latest Firmware:** `v57` (`v057`) — [`email_updates/v57/air_probe_v057.bin`](./email_updates/v57/air_probe_v057.bin)  
+> **Latest Firmware:** `v57` (`v057`) — [**Download `v57.zip` (All-in-One Flasher + Firmware + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v57.zip) | Browse [`email_updates/v57/`](./email_updates/v57/)  
 > **Operating System & UI:** Zephyr RTOS (`v3.7.0 LTS`) + Embedded LVGL (`v8.3`)  
 > **Microcontroller:** Dual-Core `ESP32` (`ELEGOO 2.8" ESP32-2432S028R` Yellow CYD & White CYD Plus `E32R28T`)  
 > **Display & Touch:** 2.8" `ILI9341` TFT LCD (`320×240`) + `XPT2046` Resistive Touchscreen  
@@ -18,7 +18,8 @@
 ├── WIRING_GUIDE.md        # Beginner-friendly (age 9+) wiring & 10 kΩ pull-up mod guide
 ├── wiring/                # High-resolution wiring diagram (PNG & SVG)
 ├── email_updates/
-│   ├── v57/               # Ready-to-flash v57 firmware, 1-click flasher, USB log offloader & User Manual
+│   ├── v57.zip            # All-in-one 1-click download bundle (flasher, esptool, firmware & manual)
+│   ├── v57/               # Browsable unpacked v57 firmware, 1-click flasher, USB log offloader & User Manual
 │   └── v56/               # Previous v56 release archive
 ├── enclosure 1/           # Compact Landscape Desktop Enclosure (AP242 .step, editable .sc, renders)
 ├── enclosure 7/           # Dual-Orientation 20°/15° Enclosure w/ 1S LiPo Bay (AP242 .step, editable .sc, renders)
@@ -29,10 +30,12 @@
 
 ## Quick 1-Click Firmware Update (No Coding Required)
 
-1. Plug your Air Quality Monitoring Probe into a Windows PC using a USB-C data cable.
-2. Open [`email_updates/v57/`](./email_updates/v57/).
-3. Double-click **`FLASH_AIR_PROBE_v57.bat`** (or right-click `flash_v57.ps1` → *Run with PowerShell*).
-4. The standalone flasher automatically detects your probe's COM port and writes firmware `v57` in a few seconds. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash are preserved.
+1. Download the complete all-in-one bundle: [**`email_updates/v57.zip`**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v57.zip).
+   > **Important:** Do **not** download only `FLASH_AIR_PROBE_v57.bat` by itself — the flasher requires `esptool.exe`, `flash_v57.ps1`, and `air_probe_v057.bin` in the same extracted folder to work.
+2. Right-click **`v57.zip`** → **Extract All...** into a folder on your Windows PC.
+3. Plug your Air Quality Monitoring Probe into your Windows PC using a USB-C data cable.
+4. Inside the extracted folder, double-click **`FLASH_AIR_PROBE_v57.bat`** (or right-click `flash_v57.ps1` → *Run with PowerShell*).
+5. The standalone flasher automatically detects your probe's COM port and writes firmware `v57` in a few seconds. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash are preserved.
 
 **Full Documentation:**
 - Step-by-step update instructions: [`email_updates/v57/README_INSTRUCTIONS.txt`](./email_updates/v57/README_INSTRUCTIONS.txt)
