@@ -72,5 +72,11 @@ void ui_recover_to_previous_screen(void);
  */
 void ui_verify_rapid_cycling_test(void);
 
+/**
+ * @brief Thread-safe OTA firmware update progress overlay controller.
+ *        Marshals UI updates safely onto the main LVGL thread.
+ */
+void ui_set_ota_progress(bool active, uint8_t pct, const char *status_text);
+
 #endif /* UI_FOUR_SCREENS_H_ */
 

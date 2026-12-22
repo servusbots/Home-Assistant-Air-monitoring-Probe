@@ -1,6 +1,7 @@
 # Servus Bots — Home Assistant Air Quality Monitoring Probe
 
-> **Latest Firmware:** `v57` (`v057`) — [**Download `v57.zip` (All-in-One Flasher + Firmware + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v57.zip) | Browse [`email_updates/v57/`](./email_updates/v57/)  
+> **Latest Firmware:** `v58` (`v058`) — [**Download `v58.zip` (All-in-One One-Time USB Bootstrap + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v58.zip) | Browse [`email_updates/v58/`](./email_updates/v58/)  
+> **Wireless OTA Feed (`v59+`):** [`ota/manifest.json`](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/ota/manifest.json) | [HA Midnight 12 AM Yes/No Package](./home_assistant/air_probe_ota_package.yaml)  
 > **Operating System & UI:** Zephyr RTOS (`v3.7.0 LTS`) + Embedded LVGL (`v8.3`)  
 > **Microcontroller:** Dual-Core `ESP32` (`ELEGOO 2.8" ESP32-2432S028R` Yellow CYD & White CYD Plus `E32R28T`)  
 > **Display & Touch:** 2.8" `ILI9341` TFT LCD (`320×240`) + `XPT2046` Resistive Touchscreen  
@@ -12,14 +13,18 @@
 ## Repository Contents
 
 ```text
-├── app/                   # Complete Zephyr RTOS C firmware source code & overlays
-├── west.yml               # Zephyr West workspace manifest (v3.7.0)
+├── app/                   # Complete Zephyr RTOS C firmware source code, sysbuild & overlays
+├── west.yml               # Zephyr West workspace manifest (v3.7.0 + MCUboot)
+├── ota/                   # Signed OTA feed (manifest.json + air_probe_v058_ota.bin)
+├── home_assistant/        # Optional midnight 12:00 AM Yes/No OTA auto-updater package
 ├── BOM.md                 # Complete Bill of Materials (parts, Digi-Key P/Ns, battery size, M3 screws)
 ├── WIRING_GUIDE.md        # Beginner-friendly (age 9+) wiring & 10 kΩ pull-up mod guide
 ├── wiring/                # High-resolution wiring diagram (PNG & SVG)
 ├── email_updates/
-│   ├── v57.zip            # All-in-one 1-click download bundle (flasher, esptool, firmware & manual)
-│   ├── v57/               # Browsable unpacked v57 firmware, 1-click flasher, USB log offloader & User Manual
+│   ├── v58.zip            # All-in-one v58 download bundle (MCUboot + firmware + flasher + manual)
+│   ├── v58/               # Browsable unpacked v58 firmware, 1-click USB bootstrap, log offloader & manual
+│   ├── v57.zip            # Previous v57 all-in-one download bundle
+│   ├── v57/               # Previous v57 release archive
 │   └── v56/               # Previous v56 release archive
 ├── enclosure 1/           # Compact Landscape Desktop Enclosure (AP242 .step, editable .sc, renders)
 ├── enclosure 7/           # Dual-Orientation 20°/15° Enclosure w/ 1S LiPo Bay (AP242 .step, editable .sc, renders)
@@ -28,19 +33,26 @@
 
 ---
 
-## Quick 1-Click Firmware Update (No Coding Required)
+## Quick 1-Click Firmware Update (`v58` — Final One-Time USB Bootstrap)
 
-1. Download the complete all-in-one bundle: [**`email_updates/v57.zip`**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v57.zip).
-   > **Important:** Do **not** download only `FLASH_AIR_PROBE_v57.bat` by itself — the flasher requires `esptool.exe`, `flash_v57.ps1`, and `air_probe_v057.bin` in the same extracted folder to work.
-2. Right-click **`v57.zip`** → **Extract All...** into a folder on your Windows PC.
+1. Download the complete all-in-one bundle: [**`email_updates/v58.zip`**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v58.zip).
+   > **Important:** Do **not** download only `FLASH_AIR_PROBE_v58.bat` by itself — the flasher requires `esptool.exe`, `flash_v58.ps1`, `mcuboot_v058.bin`, and `air_probe_v058.bin` in the same extracted folder to work.
+2. Right-click **`v58.zip`** → **Extract All...** into a folder on your Windows PC.
 3. Plug your Air Quality Monitoring Probe into your Windows PC using a USB-C data cable.
-4. Inside the extracted folder, double-click **`FLASH_AIR_PROBE_v57.bat`** (or right-click `flash_v57.ps1` → *Run with PowerShell*).
-5. The standalone flasher automatically detects your probe's COM port and writes firmware `v57` in a few seconds. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash are preserved.
+4. Inside the extracted folder, double-click **`FLASH_AIR_PROBE_v58.bat`** (or right-click `flash_v58.ps1` → *Run with PowerShell*).
+5. The standalone flasher automatically detects your probe's COM port and flashes both the **MCUboot dual-slot bootloader (`0x1000`)** and **signed `v58` firmware (`0x20000`)**. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash (`0x250000`) are preserved.
+
+### Wireless OTA Updates (`v59+` — No USB Cable Required)
+
+Once `v58` is installed, every future update is **100% wireless** with **ECDSA-P256** signature checks, **SHA-256** verification, and **15-second automatic rollback protection**:
+
+- **Without Home Assistant (Standalone Browser Portal):** Open **`http://<probe_ip>/update`** on your local Wi-Fi. Your browser automatically checks GitHub, lets you click **`Download & Install vXX`** with a live progress bar, or accepts a manual `.bin` upload offline.
+- **With Home Assistant (Midnight 12:00 AM Yes / No Prompt):** Copy [`home_assistant/air_probe_ota_package.yaml`](./home_assistant/air_probe_ota_package.yaml) to `/config/packages/` (see [`README_OTA_SETUP.md`](./home_assistant/README_OTA_SETUP.md)). Every night at 12:00 AM, Home Assistant checks [`ota/manifest.json`](./ota/manifest.json) and sends an actionable **Yes / No** prompt — tapping **No** skips that version until the next release arrives.
 
 **Full Documentation:**
-- Step-by-step update instructions: [`email_updates/v57/README_INSTRUCTIONS.txt`](./email_updates/v57/README_INSTRUCTIONS.txt)
-- Release changelog: [`email_updates/v57/CHANGELOG.md`](./email_updates/v57/CHANGELOG.md)
-- Complete User Manual: [`USER_MANUAL.pdf`](./email_updates/v57/USER_MANUAL.pdf) | [`USER_MANUAL.md`](./email_updates/v57/USER_MANUAL.md) | [`USER_MANUAL.html`](./email_updates/v57/USER_MANUAL.html)
+- Step-by-step update instructions: [`email_updates/v58/README_INSTRUCTIONS.txt`](./email_updates/v58/README_INSTRUCTIONS.txt)
+- Release changelog: [`email_updates/v58/CHANGELOG.md`](./email_updates/v58/CHANGELOG.md)
+- Complete User Manual (includes full OTA guide): [`USER_MANUAL.pdf`](./email_updates/v58/USER_MANUAL.pdf) | [`USER_MANUAL.md`](./email_updates/v58/USER_MANUAL.md) | [`USER_MANUAL.html`](./email_updates/v58/USER_MANUAL.html)
 
 ---
 
@@ -75,31 +87,32 @@ Both enclosure folders include exact analytic **ISO-10303-21 AP242 B-Rep `.step`
 | Rear RGB Status LED | `4`, `16`, `17` | Active-low visual alert strobe |
 
 ### Home Assistant Discovery
-Home Assistant automatically discovers the probe via mDNS (`_esphomelib._tcp.local`) over the broker-free **ESPHome Native API (`TCP Port 6053`)**, exposing **17 core entities** (+ optional Battery Level `%` & Voltage `V` = 19 total):
+Home Assistant automatically discovers the probe via mDNS (`_esphomelib._tcp.local`) over the broker-free **ESPHome Native API v1.10 (`TCP Port 6053`)**, exposing **18 core entities** (+ optional Battery Level `%` & Voltage `V` = 20 total):
 - **10 Environmental Sensors:** CO₂, PM1.0, PM2.5, PM4.0, PM10.0, Formaldehyde (HCHO), VOC Index, NOx Index, Temperature, Relative Humidity
-- **Automation & Control Entities:** Purifier demand & speed %, Ventilation demand & speed %, AC cooling demand, Air quality status, Master alerts toggle, Power mode select, and Screen brightness slider
+- **Automation, Control & Update Entities:** Purifier demand & speed %, Ventilation demand & speed %, AC cooling demand, Air quality status, Master alerts toggle, Power mode select, Screen brightness slider, and native Firmware Update entity (`air_probe_firmware`)
 
 ### Accessing MicroSD Logs
 1. **Automatic Sync to Home Assistant:** Uploads unsynced CSV logs to `POST http://<homeassistant_ip>:8123/api/webhook/air_probe_sync` and renames synced files to `.SYN`.
-2. **Built-in Web Dashboard:** Open `http://<probe_ip>/logs` (e.g., `http://192.168.1.100/logs`) in any browser on your local network.
-3. **USB Serial Offload:** Run [`email_updates/v57/OFFLOAD_SD_LOGS.bat`](./email_updates/v57/OFFLOAD_SD_LOGS.bat) and tap **Export SD to USB** on Screen 5 (`TOOLS`).
+2. **Built-in Web Dashboard:** Open `http://<probe_ip>/logs` (e.g., `http://192.168.1.100/logs`) in any browser on your local network (or `http://<probe_ip>/update` for wireless firmware updates).
+3. **USB Serial Offload:** Run [`email_updates/v58/OFFLOAD_SD_LOGS.bat`](./email_updates/v58/OFFLOAD_SD_LOGS.bat) and tap **Export SD to USB** on Screen 5 (`TOOLS`).
 
 ---
 
-## Building from Source (Zephyr West)
+## Building from Source (Zephyr West + MCUboot Sysbuild)
 
-Install the [Zephyr SDK and `west`](https://docs.zephyrproject.org/latest/develop/getting_started/index.html) (`v3.7.0`), then build:
+Install the [Zephyr SDK and `west`](https://docs.zephyrproject.org/latest/develop/getting_started/index.html) (`v3.7.0`), generate your own local ECDSA-P256 signing key (never commit private keys), then build with sysbuild:
 
 ```bash
 west init -l app
 west update
-west build -b esp32_devkitc_wroom/esp32/procpu app
+imgtool keygen -k keys/mcuboot_ecdsa_p256.pem -t ecdsa-p256
+west build --sysbuild -b esp32_devkitc_wroom/esp32/procpu app
 ```
 
-Flash the resulting `build/zephyr/zephyr.bin` at offset `0x1000` using `esptool`:
+Flash both MCUboot (`0x1000`) and the signed application (`0x20000`) using `esptool` (preserves NVS at `0x250000`):
 
 ```bash
-esptool --chip esp32 --baud 460800 write-flash 0x1000 build/zephyr/zephyr.bin
+esptool --chip esp32 --baud 460800 --before default-reset --after hard-reset write-flash -z --flash-mode dio --flash-freq 40m --flash-size detect 0x1000 build/mcuboot/zephyr/zephyr.bin 0x20000 build/app/zephyr/zephyr.signed.bin
 ```
 
 ---

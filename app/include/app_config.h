@@ -10,6 +10,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* Firmware Version (Single Source of Truth) */
+#define APP_FW_VERSION_NUM    58
+#define APP_FW_VERSION_STR    "v58"
+#define APP_FW_VERSION_PADDED "v058"
+
 /* ==========================================================================
  * 1. Ten-Sensor Enumeration & Signature Color Palette (Screens 1, 2 & 3)
  * ========================================================================== */

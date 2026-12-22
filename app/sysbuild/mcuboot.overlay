@@ -1,0 +1,47 @@
+/*
+ * MCUboot 4MB Flash Partition Table for ESP32 CYD Air Monitoring Probe
+ * MUST match app/app.overlay EXACTLY.
+ * storage_partition stays pinned at 0x250000 (24 KB) so existing v57 NVS survives migration.
+ */
+
+/ {
+	chosen {
+		zephyr,code-partition = &slot0_partition;
+	};
+};
+
+&flash0 {
+	/delete-node/ partitions;
+
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@1000 {
+			label = "mcuboot";
+			reg = <0x00001000 0x0001F000>;
+			read-only;
+		};
+
+		slot0_partition: partition@20000 {
+			label = "image-0";
+			reg = <0x00020000 0x00190000>;
+		};
+
+		scratch_partition: partition@210000 {
+			label = "image-scratch";
+			reg = <0x00210000 0x00040000>;
+		};
+
+		storage_partition: partition@250000 {
+			label = "storage";
+			reg = <0x00250000 0x00006000>;
+		};
+
+		slot1_partition: partition@260000 {
+			label = "image-1";
+			reg = <0x00260000 0x00190000>;
+		};
+	};
+};

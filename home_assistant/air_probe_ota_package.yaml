@@ -1,0 +1,238 @@
+# ==============================================================================
+# Home Assistant Package: Air Monitoring Probe Midnight OTA Updater
+# ------------------------------------------------------------------------------
+# Flow:
+#   1. Polls GitHub ota/manifest.json every night at 12:00 AM (00:00:00).
+#   2. If a newer version exists (and was NOT skipped with "No"), notifies you:
+#        "New update available (vXX) — Download and install? [Yes] / [No]"
+#   3. YES -> Re-fetches manifest.json, downloads signed .bin from GitHub into
+#             /config/www/air_probe_ota/, strictly validates filename & SHA-256,
+#             skips probes whose air_quality_status is not "Good", and calls
+#             update.install (probe pulls over local LAN HTTP, zero ESP32 TLS).
+#   4. NO  -> Persists that version tag in input_text.air_probe_ota_skipped_version
+#             (survives HA restarts) and stays silent until the NEXT release.
+#
+# SETUP: Replace the notify service and probe entity mappings below with yours.
+# ==============================================================================
+
+input_text:
+  # No "initial:" so Home Assistant restores values across restarts!
+  air_probe_ota_skipped_version:
+    name: "Air Probe OTA Skipped Version"
+    max: 16
+  air_probe_ota_notified_version:
+    name: "Air Probe OTA Last Notified Version"
+    max: 16
+
+rest:
+  - resource: "https://raw.githubusercontent.com/servusbots/Home-Assistant-Air-monitoring-Probe/main/ota/manifest.json"
+    scan_interval: 86400
+    sensor:
+      - name: "Air Probe Latest Firmware"
+        unique_id: air_probe_latest_firmware
+        value_template: "{{ value_json.tag | default('unknown', true) }}"
+        json_attributes:
+          - version
+          - tag
+          - file
+          - size
+          - sha256
+          - notes
+
+shell_command:
+  # Lightweight metadata fetch (called at 12:00 AM midnight and before YES download)
+  air_probe_ota_fetch_manifest: >-
+    sh -c 'mkdir -p /config/www/air_probe_ota &&
+    curl -fsSL "https://raw.githubusercontent.com/servusbots/Home-Assistant-Air-monitoring-Probe/main/ota/manifest.json"
+    -o /config/www/air_probe_ota/manifest.json.tmp &&
+    mv -f /config/www/air_probe_ota/manifest.json.tmp /config/www/air_probe_ota/manifest.json'
+
+  # Downloads signed firmware ONLY after user taps YES; validates filename & SHA-256
+  air_probe_ota_download_bin: >-
+    sh -c 'set -e;
+    DIR=/config/www/air_probe_ota;
+    mkdir -p "$DIR";
+    FILE=$(jq -r ".file // \"\"" "$DIR/manifest.json");
+    case "$FILE" in
+      ""|null|*/*|*..*|*[!A-Za-z0-9._-]*) echo "Invalid filename"; exit 1;;
+      *.bin) ;;
+      *) echo "Filename must end in .bin"; exit 1;;
+    esac;
+    SHA=$(jq -r ".sha256 // \"\"" "$DIR/manifest.json" | tr "A-F" "a-f");
+    case "$SHA" in
+      *[!0-9a-f]*) echo "Invalid sha256 chars"; exit 1;;
+    esac;
+    [ "${#SHA}" -eq 64 ] || { echo "Invalid sha256 length"; exit 1; };
+    curl -fsSL "https://raw.githubusercontent.com/servusbots/Home-Assistant-Air-monitoring-Probe/main/ota/$FILE"
+    -o "$DIR/$FILE.tmp";
+    GOT=$(sha256sum "$DIR/$FILE.tmp" | cut -c1-64 | tr "A-F" "a-f");
+    if [ "$GOT" != "$SHA" ]; then rm -f "$DIR/$FILE.tmp"; echo "SHA256 mismatch"; exit 1; fi;
+    mv -f "$DIR/$FILE.tmp" "$DIR/$FILE"'
+
+automation:
+  - id: air_probe_ota_midnight_check
+    alias: "Air Probe OTA: Midnight 12AM Update Check"
+    mode: single
+    trigger:
+      - platform: time
+        at: "00:00:00"
+    action:
+      - service: shell_command.air_probe_ota_fetch_manifest
+      - service: homeassistant.update_entity
+        target:
+          entity_id: sensor.air_probe_latest_firmware
+      - delay: "00:00:05"
+      - variables:
+          latest_tag: "{{ states('sensor.air_probe_latest_firmware') }}"
+          latest_num: "{{ state_attr('sensor.air_probe_latest_firmware', 'version') | int(0) }}"
+          notes: "{{ state_attr('sensor.air_probe_latest_firmware', 'notes') | default('New firmware ready.', true) }}"
+          skipped_tag: "{{ states('input_text.air_probe_ota_skipped_version') }}"
+          # Add all your probe update entities here:
+          probes:
+            - update.air_probe_firmware
+          outdated: >-
+            {% set ns = namespace(list=[]) %}
+            {% for e in probes %}
+              {% if states(e) not in ['unavailable', 'unknown'] %}
+                {% set inst_raw = state_attr(e, 'installed_version') | default('v0', true) | string %}
+                {% set inst = inst_raw | regex_replace('[^0-9]', '') | int(0) %}
+                {% if latest_num > inst %}
+                  {% set ns.list = ns.list + [e] %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.list }}
+      - condition: template
+        value_template: >-
+          {{ latest_tag not in ['unknown', 'unavailable', '']
+             and latest_num > 0
+             and latest_tag != skipped_tag
+             and outdated | count > 0 }}
+      - service: input_text.set_value
+        target:
+          entity_id: input_text.air_probe_ota_notified_version
+        data:
+          value: "{{ latest_tag }}"
+      # Mobile App Actionable Notification (replace notify.notify with your phone service)
+      - service: notify.notify
+        data:
+          title: "Air Probe Update Available ({{ latest_tag }})"
+          message: "New update {{ latest_tag }} is ready: {{ notes }} Download and install?"
+          data:
+            tag: "air_probe_ota_prompt"
+            actions:
+              - action: "AIR_PROBE_OTA_YES"
+                title: "Yes — Download & Install"
+              - action: "AIR_PROBE_OTA_NO"
+                title: "No — Skip {{ latest_tag }}"
+      # Persistent UI notification for desktop Home Assistant users
+      - service: persistent_notification.create
+        data:
+          notification_id: air_probe_ota_prompt
+          title: "Air Probe Firmware Update ({{ latest_tag }})"
+          message: >-
+            A new Air Monitoring Probe update (**{{ latest_tag }}**) is available: {{ notes }}
+            Tap **Yes** / **No** on the Home Assistant Mobile App prompt, or open
+            **Settings → Updates** to install manually. (To skip this version on desktop,
+            set `input_text.air_probe_ota_skipped_version` to `{{ latest_tag }}`.)
+
+  - id: air_probe_ota_action_yes
+    alias: "Air Probe OTA: User Approved Download & Install"
+    mode: single
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "AIR_PROBE_OTA_YES"
+    action:
+      - service: persistent_notification.dismiss
+        data:
+          notification_id: air_probe_ota_prompt
+      - service: shell_command.air_probe_ota_fetch_manifest
+      - service: homeassistant.update_entity
+        target:
+          entity_id: sensor.air_probe_latest_firmware
+      - delay: "00:00:03"
+      - service: shell_command.air_probe_ota_download_bin
+      - variables:
+          latest_tag: "{{ states('sensor.air_probe_latest_firmware') }}"
+          latest_num: "{{ state_attr('sensor.air_probe_latest_firmware', 'version') | int(0) }}"
+          # Map each probe's update entity to its air_quality_status sensor:
+          probe_map:
+            - update: update.air_probe_firmware
+              status: sensor.air_probe_air_quality_status
+      - variables:
+          to_update: >-
+            {% set ns = namespace(list=[]) %}
+            {% for p in probe_map %}
+              {% if states(p.update) not in ['unavailable', 'unknown']
+                    and states(p.status) == 'Good' %}
+                {% set inst_raw = state_attr(p.update, 'installed_version') | default('v0', true) | string %}
+                {% set inst = inst_raw | regex_replace('[^0-9]', '') | int(0) %}
+                {% if latest_num > inst %}
+                  {% set ns.list = ns.list + [p.update] %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.list }}
+          skipped_alert: >-
+            {% set ns = namespace(list=[]) %}
+            {% for p in probe_map %}
+              {% if states(p.update) not in ['unavailable', 'unknown']
+                    and states(p.status) not in ['Good', 'unknown', 'unavailable'] %}
+                {% set inst_raw = state_attr(p.update, 'installed_version') | default('v0', true) | string %}
+                {% set inst = inst_raw | regex_replace('[^0-9]', '') | int(0) %}
+                {% if latest_num > inst %}
+                  {% set ns.list = ns.list + [p.update] %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.list }}
+      - repeat:
+          for_each: "{{ to_update }}"
+          sequence:
+            - service: update.install
+              target:
+                entity_id: "{{ repeat.item }}"
+            - delay: "00:00:10"
+      - service: notify.notify
+        data:
+          title: "Air Probe OTA Status ({{ latest_tag }})"
+          message: >-
+            {% if to_update | count > 0 %}
+              Verified {{ latest_tag }} and sent install to {{ to_update | count }} probe(s).
+            {% else %}
+              No eligible probes updated.
+            {% endif %}
+            {% if skipped_alert | count > 0 %}
+              Deferred {{ skipped_alert | count }} probe(s) due to active air-quality alert.
+            {% endif %}
+
+  - id: air_probe_ota_action_no
+    alias: "Air Probe OTA: User Declined (Skip Until Next Release)"
+    mode: single
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "AIR_PROBE_OTA_NO"
+    action:
+      - variables:
+          skip_ver: >-
+            {% set s = states('sensor.air_probe_latest_firmware') %}
+            {% if s not in ['unknown', 'unavailable', ''] %}{{ s }}
+            {% else %}{{ states('input_text.air_probe_ota_notified_version') }}{% endif %}
+      - condition: template
+        value_template: "{{ skip_ver not in ['unknown', 'unavailable', ''] }}"
+      - service: input_text.set_value
+        target:
+          entity_id: input_text.air_probe_ota_skipped_version
+        data:
+          value: "{{ skip_ver }}"
+      - service: persistent_notification.dismiss
+        data:
+          notification_id: air_probe_ota_prompt
+      - service: notify.notify
+        data:
+          title: "Air Probe Update Skipped"
+          message: "Skipped {{ skip_ver }}. You'll be notified when the next release arrives."

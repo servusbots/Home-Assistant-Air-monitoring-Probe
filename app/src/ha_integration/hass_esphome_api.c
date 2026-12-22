@@ -13,6 +13,7 @@
 #include "hass_esphome_api.h"
 #include "battery_mgr.h"
 #include "nvs_settings.h"
+#include "ota_mgr.h"
 #include "power_backlight_mgr.h"
 #include "sen69c_driver.h"
 #include "ui_four_screens.h"
@@ -86,6 +87,13 @@ DNS_SD_REGISTER_SERVICE(esphome_mdns_svc, CONFIG_NET_HOSTNAME,
 #define API_MSG_SELECT_COMMAND_REQ        54
 #define API_MSG_LIST_ENTITIES_BUTTON      61
 #define API_MSG_BUTTON_COMMAND_REQ        62
+#define API_MSG_LIST_ENTITIES_UPDATE      116
+#define API_MSG_UPDATE_STATE_RESP         117
+#define API_MSG_UPDATE_COMMAND_REQ        118
+
+#define UPDATE_COMMAND_NONE               0U
+#define UPDATE_COMMAND_UPDATE             1U
+#define UPDATE_COMMAND_CHECK              2U
 
 /* Unique 32-Bit Entity Keys (Fixed32 hashes for ESPHome Native API) */
 #define KEY_SENSOR_BASE           0x10000100U /* +0..9 for 10 SEN69C channels */
@@ -101,6 +109,7 @@ DNS_SD_REGISTER_SERVICE(esphome_mdns_svc, CONFIG_NET_HOSTNAME,
 #define KEY_BTN_SHT_HEATER        0x50000102U
 #define KEY_SWITCH_ALERTS_EN      0x60000101U
 #define KEY_NUMBER_BRIGHTNESS     0x70000101U
+#define KEY_UPDATE_FIRMWARE       0x80000101U
 #define KEY_SENSOR_BATTERY         0x20000020U
 #define KEY_SENSOR_BATTERY_VOLTAGE 0x20000021U
 
@@ -572,6 +581,23 @@ static void send_all_entity_definitions(int slot)
 		pb_put_str(&w, 11, "%");
 		pb_put_uint32(&w, 12, 2U);   /* NUMBER_MODE_SLIDER = 2 */
 		if (esphome_send_frame_to(slot, API_MSG_LIST_ENTITIES_NUMBER, buf, w.len) < 0) {
+			return;
+		}
+		k_msleep(5);
+	}
+
+	/* 5c. Firmware Update Entity (ESPHome Native OTA Update) */
+	{
+		uint8_t buf[192];
+		struct pb_writer w = { .buf = buf, .cap = sizeof(buf), .len = 0 };
+		pb_put_str(&w, 1, "air_probe_firmware");
+		pb_put_fixed32(&w, 2, KEY_UPDATE_FIRMWARE);
+		pb_put_str(&w, 3, "Firmware Update");
+		pb_put_str(&w, 5, "mdi:package-up");
+		pb_put_bool(&w, 6, false);  /* disabled_by_default = false */
+		pb_put_uint32(&w, 7, 1U);   /* entity_category = CONFIG (1) */
+		pb_put_str(&w, 8, "firmware");
+		if (esphome_send_frame_to(slot, API_MSG_LIST_ENTITIES_UPDATE, buf, w.len) < 0) {
 			return;
 		}
 		k_msleep(5);
@@ -1153,6 +1179,87 @@ int hass_esphome_publish_alerts_enabled(bool enabled)
 	return esphome_broadcast_frame(API_MSG_SWITCH_STATE_RESP, buf, len, true);
 }
 
+static size_t build_update_state_frame(uint8_t *buf, size_t cap)
+{
+	struct ota_status st;
+	ota_mgr_get_status(&st);
+
+	struct pb_writer w = { .buf = buf, .cap = cap, .len = 0 };
+	pb_put_fixed32(&w, 1, KEY_UPDATE_FIRMWARE);
+	pb_put_bool(&w, 2, false); /* missing_state = false */
+	pb_put_bool(&w, 3, st.in_progress);
+	pb_put_bool(&w, 4, st.in_progress); /* has_progress */
+	if (st.in_progress) {
+		pb_put_float(&w, 5, (float)st.progress_pct);
+	}
+	pb_put_str(&w, 6, APP_FW_VERSION_STR);
+	pb_put_str(&w, 7, (st.latest_tag[0] != '\0') ? st.latest_tag : APP_FW_VERSION_STR);
+	pb_put_str(&w, 8, "Air Monitoring Probe");
+	if (st.last_error[0] != '\0') {
+		pb_put_str(&w, 9, st.last_error);
+	} else if (st.latest_summary[0] != '\0') {
+		pb_put_str(&w, 9, st.latest_summary);
+	}
+	pb_put_str(&w, 10, "https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe");
+	return w.len;
+}
+
+static int publish_update_state_to(int slot, int expected_fd)
+{
+	uint8_t buf[256];
+	size_t len = build_update_state_frame(buf, sizeof(buf));
+	return esphome_send_frame_checked(slot, expected_fd, true,
+					  API_MSG_UPDATE_STATE_RESP, buf, len);
+}
+
+int hass_esphome_publish_update_state(void)
+{
+	uint8_t buf[256];
+	size_t len = build_update_state_frame(buf, sizeof(buf));
+	return esphome_broadcast_frame(API_MSG_UPDATE_STATE_RESP, buf, len, true);
+}
+
+static void handle_update_command(const uint8_t *payload, size_t len)
+{
+	size_t off = 0;
+	uint32_t key = 0;
+	uint32_t cmd = UPDATE_COMMAND_NONE;
+
+	while (off < len) {
+		uint32_t tag_wire = 0;
+		if (pb_read_varint(payload, len, &off, &tag_wire) < 0) {
+			break;
+		}
+		uint32_t fn = tag_wire >> 3;
+		uint32_t wt = tag_wire & 0x07U;
+
+		if (fn == 1 && wt == PB_WIRE_32BIT && off + 4 <= len) {
+			memcpy(&key, &payload[off], 4);
+			off += 4;
+		} else if (fn == 2 && wt == PB_WIRE_VARINT) {
+			(void)pb_read_varint(payload, len, &off, &cmd);
+		} else {
+			if (!pb_skip_field(payload, len, &off, wt)) {
+				break;
+			}
+		}
+	}
+
+	if (key == KEY_UPDATE_FIRMWARE) {
+		if (cmd == UPDATE_COMMAND_CHECK) {
+			LOG_INF("HASS API: UpdateCommand CHECK queued");
+			ota_mgr_request_ha_check();
+		} else if (cmd == UPDATE_COMMAND_UPDATE) {
+			LOG_INF("HASS API: UpdateCommand UPDATE queued");
+			ota_mgr_request_ha_install();
+		} else {
+			LOG_WRN("HASS API: UpdateCommand unknown cmd=%u", (unsigned int)cmd);
+		}
+	} else {
+		LOG_WRN("HASS API: UpdateCommand unhandled key=0x%08X", key);
+	}
+}
+
 static void handle_get_time_response(const uint8_t *payload, size_t len)
 {
 	size_t off = 0;
@@ -1179,11 +1286,11 @@ static void dispatch_esphome_message(int slot, uint32_t msg_type, const uint8_t 
 	switch (msg_type) {
 	case API_MSG_HELLO_REQ:
 		pb_put_uint32(&w, 1, 1); /* api_version_major = 1 */
-		pb_put_uint32(&w, 2, 9); /* api_version_minor = 9 */
+		pb_put_uint32(&w, 2, 10); /* api_version_minor = 10 (Update entity) */
 		pb_put_str(&w, 3, "Zephyr-RTOS-SEN69C-ESPHome");
 		pb_put_str(&w, 4, g_device_id);
 		(void)esphome_send_frame_to(slot, API_MSG_HELLO_RESP, resp, w.len);
-		LOG_INF("Handshake[%d]: Replied HelloResponse (major=1, minor=9, name='%s')",
+		LOG_INF("Handshake[%d]: Replied HelloResponse (major=1, minor=10, name='%s')",
 			slot, g_device_id);
 		break;
 
@@ -1197,7 +1304,7 @@ static void dispatch_esphome_message(int slot, uint32_t msg_type, const uint8_t 
 		pb_put_bool(&w, 1, g_cfg.esphome_api_password[0] != '\0');
 		pb_put_str(&w, 2, g_device_id);
 		pb_put_str(&w, 3, g_mac_str);
-		pb_put_str(&w, 4, "2026.10.0 (Zephyr RTOS v3.7)");
+		pb_put_str(&w, 4, "2026.10.0 (" APP_FW_VERSION_STR ")");
 		pb_put_str(&w, 5, __DATE__ " " __TIME__);
 		pb_put_str(&w, 6, "ELEGOO-ESP32-2432S028R-SEN69C");
 		pb_put_str(&w, 12, "Sensirion / ELEGOO");
@@ -1255,6 +1362,7 @@ static void dispatch_esphome_message(int slot, uint32_t msg_type, const uint8_t 
 				}
 				(void)publish_battery_states_to(slot, sub_fd);
 			}
+			(void)publish_update_state_to(slot, sub_fd);
 		}
 		break;
 	}
@@ -1291,6 +1399,10 @@ static void dispatch_esphome_message(int slot, uint32_t msg_type, const uint8_t 
 
 	case API_MSG_BUTTON_COMMAND_REQ:
 		handle_button_command(payload, len);
+		break;
+
+	case API_MSG_UPDATE_COMMAND_REQ:
+		handle_update_command(payload, len);
 		break;
 
 	case API_MSG_GET_TIME_RESP:

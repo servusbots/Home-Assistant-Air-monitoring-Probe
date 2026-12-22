@@ -53,6 +53,11 @@ int hass_esphome_publish_orientation(uint8_t orientation);
 int hass_esphome_publish_brightness(uint8_t brightness_pct);
 
 /**
+ * @brief Notify Home Assistant of firmware update entity state / progress.
+ */
+int hass_esphome_publish_update_state(void);
+
+/**
  * @brief Query whether a Home Assistant instance is currently connected and
  *        subscribed to the ESPHome Native API stream on port 6053.
  */

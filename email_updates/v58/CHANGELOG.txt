@@ -1,0 +1,66 @@
+==============================================================================
+                 SERVUS BOTS - AIR QUALITY MONITORING PROBE
+                 FIRMWARE RELEASE v58 (v058) - CHANGELOG
+==============================================================================
+
+Release Date: December 2026
+Version Tag:  v58 (v058)
+Bootloader:   mcuboot_v058.bin   (51,968 bytes, offset 0x1000)
+              SHA-256: 135565D9052E54097EE5DD4DCB90FDB0BB309E4803C78368E209432A089742AA
+Firmware Bin: air_probe_v058.bin (1,002,762 bytes, offset 0x20000)
+              SHA-256: 4643136116A257F2AFC779AFE5C9913335D73250B9B9E908F196852C910A8F55
+Target Board: ELEGOO 2.8" ESP32 Touch Display (CYD / E32R28T) + Sensirion SEN69C
+OS / UI:      Zephyr RTOS v3.7 LTS + MCUboot (ECDSA-P256) + LVGL v8.3
+
+NOTE: v58 is the FINAL one-time USB flash (installs MCUboot while preserving
+NVS Wi-Fi/settings at 0x250000). Every update from v59+ is 100% wireless!
+
+------------------------------------------------------------------------------
+WHAT'S NEW & FIXED IN VERSION v58:
+------------------------------------------------------------------------------
+1. MCUBOOT DUAL-SLOT SIGNED OTA WITH AUTO-ROLLBACK:
+   - 4 MB dual-slot partition map (slot0 0x20000, scratch 0x210000,
+     preserved NVS 0x250000, slot1 0x260000).
+   - ECDSA-P256 signature verification + SHA-256 integrity checks.
+   - Boots new firmware in TEST mode; confirms permanent after 15s healthy
+     runtime inside main() or automatically rolls back to previous slot.
+   - Refuses OTA on 1S LiPo battery below 30% (< 3.70 V).
+
+2. STANDALONE WEB OTA PORTAL (NO HOME ASSISTANT REQUIRED):
+   - Open http://<probe-ip>/update in any phone or PC browser.
+   - Auto-checks GitHub for signed releases with live progress bar, plus
+     Manual Offline Upload (.bin) fallback.
+   - Endpoints: GET /update, GET /api/ota/status, POST /api/ota.
+
+3. HOME ASSISTANT ESPHOME API v1.10 UPDATE ENTITY & MIDNIGHT 12AM UPDATER:
+   - Exposes update.air_quality_probe_firmware (object ID air_probe_firmware),
+     bringing totals to 18 core entities (20 total with optional LiPo).
+   - Optional package home_assistant/air_probe_ota_package.yaml polls GitHub
+     every night at 12:00 AM, prompts Yes/No, verifies SHA-256, defers active
+     alerts, and persists "No (Skip Version)" until the next release.
+
+4. HARD UI FREEZE FIX (BUG-017) & MULTI-LAYER RESILIENCE:
+   - Lazy-created/deleted OTA modal (s_popup_ota) with NULL guards.
+   - Expanded LVGL heap to 38 KB (5,508 B free / 4,732 B max block baseline).
+   - Redirected LV_ASSERT_HANDLER to k_panic() (56 assert sites, 0 while(1)).
+   - Cooperative watchdog raised to priority -1 + wrap-safe atomic heartbeat.
+   - Enabled ESP32 hardware watchdog wdt0 (16 s SOC reset).
+   - Screen 5 Export SD Logs to USB moved asynchronously onto sd_logger_tid.
+   - Per-iteration SPI3 lock in FIFO cleanup; non-blocking critical-sleep Wi-Fi.
+
+5. ALL v57 & v56 FIXES PRESERVED:
+   - Xtensa hardware FPU context save + SEN69C sanity/PM hierarchy guards,
+     Wi-Fi snap-back fix, soft radio reset, RF tuning, HASS brightness/power/
+     alerts controls, 2-client ESPHome server, IRAM-safe flash cache guard.
+
+------------------------------------------------------------------------------
+MEMORY & HARDWARE VERIFICATION:
+------------------------------------------------------------------------------
+- MCUboot:  51,968 B | IRAM 93.55% (38,320/40 KB) | DRAM 83.45% (26,064/31,232 B)
+- App v058: 1,002,762 B | FLASH 1,002,548 B | IRAM 36.28% | DRAM 99.06%
+- Independent adversarial reviews (pro): PASS
+- LVGL font metrics: 29/29 + OTA modal PASS
+- Wireless Web OTA swap (27.5s, 0 missed SEN69C polls): PASS
+- Unbrickable auto-rollback (TEST-PENDING -> CONFIRMED revert): PASS
+- Negative OTA tests (bad magic, 65-char SHA, wrong SHA -> HTTP 400): PASS
+- Full UI stress + BUG-006/BUG-007 + regression suite: PASS

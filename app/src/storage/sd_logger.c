@@ -27,6 +27,8 @@ static struct fs_mount_t s_mp = {
 };
 
 static bool s_sd_mounted = false;
+static volatile bool s_sd_paused = false;
+static volatile bool s_uart_export_req = false;
 static uint32_t s_current_file_idx = 1;
 static uint32_t s_current_file_rows = 0;
 
@@ -36,6 +38,16 @@ static uint32_t s_current_file_rows = 0;
 bool sd_logger_is_mounted(void)
 {
 	return s_sd_mounted;
+}
+
+void sd_logger_set_paused(bool paused)
+{
+	s_sd_paused = paused;
+}
+
+void sd_logger_request_uart_export(void)
+{
+	s_uart_export_req = true;
 }
 
 uint32_t sd_logger_get_free_space_mb(void)
@@ -109,15 +121,16 @@ static void sd_logger_find_highest_index(void)
 
 static void sd_logger_enforce_fifo_space(void)
 {
-	sen69c_spi3_bus_lock();
 	uint32_t free_mb = sd_logger_get_free_space_mb();
 	int safety_limit = 50; /* Never delete more than 50 files in one pass */
 
-	while (free_mb < SD_LOGGER_MIN_FREE_SPACE_MB && safety_limit-- > 0) {
+	while (!s_sd_paused && free_mb < SD_LOGGER_MIN_FREE_SPACE_MB && safety_limit-- > 0) {
 		struct fs_dir_t dir;
 		fs_dir_t_init(&dir);
 
+		sen69c_spi3_bus_lock();
 		if (fs_opendir(&dir, "/SD:/LOGS") != 0) {
+			sen69c_spi3_bus_unlock();
 			break;
 		}
 
@@ -140,19 +153,22 @@ static void sd_logger_enforce_fifo_space(void)
 			}
 		}
 		fs_closedir(&dir);
+		sen69c_spi3_bus_unlock();
 
 		if (min_idx != 0xFFFFFFFFU && min_idx < s_current_file_idx) {
 			char del_path[32];
 			snprintf(del_path, sizeof(del_path), "/SD:/LOGS/LOG_%04u.CSV", (unsigned int)min_idx);
 			LOG_WRN("FIFO Rotation: Low space (<%dMB). Deleting oldest log %s",
 				SD_LOGGER_MIN_FREE_SPACE_MB, del_path);
+			sen69c_spi3_bus_lock();
 			(void)fs_unlink(del_path);
+			sen69c_spi3_bus_unlock();
 			free_mb = sd_logger_get_free_space_mb();
+			k_yield();
 		} else {
 			break;
 		}
 	}
-	sen69c_spi3_bus_unlock();
 }
 
 int sd_logger_init(void)
@@ -360,7 +376,13 @@ static void sd_logger_thread_fn(void *p1, void *p2, void *p3)
 	k_sleep(K_SECONDS(8));
 
 	while (1) {
-		k_sleep(K_SECONDS(10));
+		for (int s = 0; s < 10; s++) {
+			if (s_uart_export_req && !s_sd_paused) {
+				s_uart_export_req = false;
+				sd_logger_dump_logs_to_uart();
+			}
+			k_sleep(K_SECONDS(1));
+		}
 
 #if SD_HIL_TEST_MODE
 		static bool s_hil_logged_once = false;
@@ -386,6 +408,11 @@ static void sd_logger_thread_fn(void *p1, void *p2, void *p3)
 			}
 		}
 
+		/* 0. Skip SD writes while OTA firmware update is active */
+		if (s_sd_paused) {
+			continue;
+		}
+
 		/* 3. Ensure SD card is mounted */
 		if (!s_sd_mounted) {
 			if (sd_logger_init() != 0) {
@@ -405,7 +432,10 @@ static void sd_logger_thread_fn(void *p1, void *p2, void *p3)
 			continue;
 		}
 
-		/* 5. Check FIFO free space and write record */
+		/* 5. Check FIFO free space and write record (re-check pause right before bus lock) */
+		if (s_sd_paused) {
+			continue;
+		}
 		sd_logger_enforce_fifo_space();
 		sd_logger_write_record(&snap);
 	}

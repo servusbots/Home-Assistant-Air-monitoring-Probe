@@ -5,11 +5,14 @@
 
 #include "sd_http_server.h"
 #include "app_config.h"
+#include "battery_mgr.h"
 #include "nvs_settings.h"
+#include "ota_mgr.h"
 #include "sd_logger.h"
 #include "sen69c_driver.h"
 #include "wifi_sntp_mgr.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include <zephyr/fs/fs.h>
@@ -152,7 +155,10 @@ static void serve_html_dashboard(int cli_fd) {
       "8px'>Vertical</a> "
       "<a href='/api/set_orientation?mode=right' class='btn' "
       "style='background:#0284C7;font-size:0.85em;padding:4px "
-      "8px'>Right</a></p>"
+      "8px'>Right</a> &nbsp;&bull;&nbsp; "
+      "<a href='/update' class='btn' "
+      "style='background:#7C3AED;font-size:0.85em;padding:4px 8px'>"
+      "Firmware Update (" APP_FW_VERSION_STR ")</a></p>"
       "<table><tr><th>Filename</th><th>Size</th><th>Action</th></tr>";
   (void)http_send_all(cli_fd, orient_btns, sizeof(orient_btns) - 1);
 
@@ -219,6 +225,321 @@ static void serve_html_dashboard(int cli_fd) {
   (void)http_send_all(cli_fd, footer, strlen(footer));
 }
 
+static void send_json_response(int cli_fd, const char *status, const char *json) {
+  char hdr[192];
+  size_t jlen = strlen(json);
+  snprintf(hdr, sizeof(hdr),
+           "HTTP/1.1 %s\r\n"
+           "Content-Type: application/json\r\n"
+           "Cache-Control: no-store\r\n"
+           "Content-Length: %u\r\n"
+           "Connection: close\r\n\r\n",
+           status, (unsigned int)jlen);
+  (void)http_send_all(cli_fd, hdr, strlen(hdr));
+  (void)http_send_all(cli_fd, json, jlen);
+}
+
+static void serve_ota_status_json(int cli_fd) {
+  struct ota_status st;
+  ota_mgr_get_status(&st);
+  struct battery_status bst;
+  battery_mgr_get_status(&bst);
+  char json[320];
+  snprintf(json, sizeof(json),
+           "{\"version\":%d,\"tag\":\"%s\",\"confirmed\":%s,"
+           "\"in_progress\":%s,\"progress\":%u,\"latest\":\"%s\","
+           "\"bat_present\":%s,\"bat_pct\":%u,\"error\":\"%s\"}",
+           st.current_version_num, APP_FW_VERSION_STR,
+           st.img_confirmed ? "true" : "false",
+           st.in_progress ? "true" : "false",
+           (unsigned int)st.progress_pct,
+           st.latest_tag,
+           bst.present ? "true" : "false",
+           (unsigned int)bst.percent,
+           st.last_error);
+  send_json_response(cli_fd, "200 OK", json);
+}
+
+static void serve_ota_page(int cli_fd) {
+  struct ota_status st;
+  ota_mgr_get_status(&st);
+  struct battery_status bst;
+  battery_mgr_get_status(&bst);
+
+  static const char ota_html_head[] =
+      "HTTP/1.1 200 OK\r\n"
+      "Content-Type: text/html; charset=utf-8\r\n"
+      "Cache-Control: no-store\r\n"
+      "Connection: close\r\n\r\n"
+      "<!DOCTYPE html><html><head><title>Air Probe Firmware Update</title>"
+      "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+      "<style>body{background:#0F172A;color:#F8FAFC;font-family:-apple-system,"
+      "BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;padding:20px;margin:0}"
+      ".card{background:#1E293B;border:1px solid #334155;border-radius:10px;"
+      "padding:18px;max-width:560px;margin:14px 0}"
+      "h1{color:#38BDF8;margin:0 0 6px}h2{color:#E2E8F0;font-size:1.05em;margin:0 0 8px}"
+      "p{color:#94A3B8;margin:6px 0;font-size:0.92em}"
+      ".btn{display:inline-block;background:#0284C7;color:#fff;border:0;"
+      "padding:10px 16px;border-radius:6px;font-weight:bold;cursor:pointer;"
+      "text-decoration:none;font-size:0.92em;margin-top:8px}"
+      ".btn:disabled{opacity:.5;cursor:not-allowed}"
+      ".ok{background:#16A34A}.bar{width:100%;height:14px;background:#0F172A;"
+      "border-radius:7px;overflow:hidden;margin-top:10px;border:1px solid #334155}"
+      ".fill{height:100%;width:0%;background:#38BDF8;transition:width .2s}"
+      "#log{margin-top:10px;font-size:0.88em;color:#E2E8F0}"
+      "</style></head><body>"
+      "<h1>Firmware Update</h1>";
+  (void)http_send_all(cli_fd, ota_html_head, sizeof(ota_html_head) - 1);
+
+  char info[320];
+  snprintf(info, sizeof(info),
+           "<div class='card'><p>Device: <b>%s</b> &bull; Installed: <b>%s</b> "
+           "&bull; Slot Status: <b>%s</b>%s</p>"
+           "<p><a href='/logs' style='color:#38BDF8'>&larr; Back to Logs Dashboard</a></p></div>",
+           g_device_id, APP_FW_VERSION_STR,
+           st.img_confirmed ? "Confirmed" : "Test Boot",
+           (bst.present && bst.percent < 30 && bst.voltage_mv < 3700)
+               ? " &bull; <b style='color:#F59E0B'>Low Battery &mdash; Plug in USB</b>"
+               : "");
+  (void)http_send_all(cli_fd, info, strlen(info));
+
+  static const char ota_html_body[] =
+      "<div class='card'><h2>1. Online Update (from GitHub)</h2>"
+      "<p id='ghStatus'>Checking GitHub for a newer release...</p>"
+      "<button id='btnCheck' class='btn' onclick='checkGH()'>Check for Update</button> "
+      "<button id='btnInstall' class='btn ok' style='display:none' onclick='installGH()'>Download &amp; Install</button>"
+      "</div>"
+      "<div class='card'><h2>2. Manual Offline Upload (.bin)</h2>"
+      "<p>Select a signed MCUboot OTA binary (<code>air_probe_v0XX_ota.bin</code>).</p>"
+      "<input id='fileIn' type='file' accept='.bin' style='color:#E2E8F0;margin-top:6px'><br>"
+      "<button id='btnUpload' class='btn' onclick='uploadFile()'>Upload &amp; Flash</button>"
+      "</div>"
+      "<div class='card'><h2>Progress</h2>"
+      "<div class='bar'><div id='fill' class='fill'></div></div>"
+      "<div id='log'>Idle</div></div>"
+      "<script>"
+      "const CUR=" ;
+  (void)http_send_all(cli_fd, ota_html_body, sizeof(ota_html_body) - 1);
+
+  char ver_js[16];
+  snprintf(ver_js, sizeof(ver_js), "%d;", APP_FW_VERSION_NUM);
+  (void)http_send_all(cli_fd, ver_js, strlen(ver_js));
+
+  static const char ota_html_js[] =
+      "const BASE='https://raw.githubusercontent.com/servusbots/Home-Assistant-Air-monitoring-Probe/main/ota/';"
+      "let MAN=null;"
+      "function ui(p,t){document.getElementById('fill').style.width=p+'%';document.getElementById('log').textContent=t;}"
+      "function lock(b){['btnCheck','btnInstall','btnUpload'].forEach(id=>document.getElementById(id).disabled=b);}"
+      "async function checkGH(){"
+      "  const s=document.getElementById('ghStatus');"
+      "  const bi=document.getElementById('btnInstall');"
+      "  s.textContent='Checking GitHub...'; bi.style.display='none';"
+      "  try{"
+      "    const r=await fetch(BASE+'manifest.json?t='+Date.now(),{cache:'no-store'});"
+      "    if(!r.ok) throw new Error('HTTP '+r.status);"
+      "    MAN=await r.json();"
+      "    if(MAN.version>CUR){"
+      "      s.textContent='New update available: '+MAN.tag+' — '+(MAN.notes||'Ready to install');"
+      "      bi.textContent='Download & Install '+MAN.tag; bi.style.display='inline-block';"
+      "    }else{s.textContent='Up to date (latest is '+MAN.tag+').';}"
+      "  }catch(e){s.textContent='Could not reach GitHub ('+e.message+'). Use manual upload below.';}"
+      "}"
+      "function postBin(buf,sha){"
+      "  return new Promise((res,rej)=>{"
+      "    const x=new XMLHttpRequest();"
+      "    x.open('POST','/api/ota',true);"
+      "    x.setRequestHeader('Content-Type','application/octet-stream');"
+      "    if(sha) x.setRequestHeader('X-SHA256',sha);"
+      "    x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded*100/e.total);ui(p,'Uploading to probe: '+p+'%');}};"
+      "    x.onload=()=>{let j={};try{j=JSON.parse(x.responseText);}catch(_){}x.status===200?res(j):rej(new Error(j.error||('HTTP '+x.status)));};"
+      "    x.onerror=()=>rej(new Error('Network error'));"
+      "    x.send(buf);"
+      "  });"
+      "}"
+      "async function installGH(){"
+      "  if(!MAN) return; lock(true); ui(2,'Downloading '+MAN.tag+' from GitHub...');"
+      "  try{"
+      "    const r=await fetch(BASE+MAN.file,{cache:'no-store'});"
+      "    if(!r.ok) throw new Error('Download failed HTTP '+r.status);"
+      "    const buf=await r.arrayBuffer();"
+      "    await postBin(buf,MAN.sha256||'');"
+      "    ui(100,'Update verified! Probe is rebooting (~15s)...');"
+      "    setTimeout(()=>location.reload(),15000);"
+      "  }catch(e){ui(0,'Failed: '+e.message); lock(false);}"
+      "}"
+      "async function uploadFile(){"
+      "  const f=document.getElementById('fileIn').files[0];"
+      "  if(!f){ui(0,'Pick a signed .bin file first.');return;}"
+      "  lock(true); ui(1,'Uploading '+f.name+'...');"
+      "  try{"
+      "    const buf=await f.arrayBuffer();"
+      "    await postBin(buf,'');"
+      "    ui(100,'Update verified! Probe is rebooting (~15s)...');"
+      "    setTimeout(()=>location.reload(),15000);"
+      "  }catch(e){ui(0,'Failed: '+e.message); lock(false);}"
+      "}"
+      "checkGH();"
+      "</script></body></html>";
+  (void)http_send_all(cli_fd, ota_html_js, sizeof(ota_html_js) - 1);
+}
+
+static bool has_http_header(const char *hdrs, const char *name) {
+  size_t nlen = strlen(name);
+  const char *p = hdrs;
+  while ((p = strchr(p, '\n')) != NULL) {
+    p++;
+    if (strncasecmp(p, name, nlen) == 0 && p[nlen] == ':') {
+      return true;
+    }
+  }
+  return false;
+}
+
+static bool extract_http_header(const char *hdrs, const char *name,
+                                char *out, size_t cap) {
+  size_t nlen = strlen(name);
+  const char *p = hdrs;
+  while ((p = strchr(p, '\n')) != NULL) {
+    p++;
+    if (strncasecmp(p, name, nlen) == 0 && p[nlen] == ':') {
+      p += nlen + 1;
+      while (*p == ' ' || *p == '\t') {
+        p++;
+      }
+      size_t i = 0;
+      while (*p && *p != '\r' && *p != '\n') {
+        if (i + 1 >= cap) {
+          out[0] = '\0';
+          return false; /* Reject oversized header instead of truncating */
+        }
+        out[i++] = *p++;
+      }
+      out[i] = '\0';
+      return true;
+    }
+  }
+  return false;
+}
+
+static void handle_ota_upload(int cli_fd, const char *initial, size_t initial_len) {
+  struct timeval tv = { .tv_sec = 15, .tv_usec = 0 };
+  (void)zsock_setsockopt(cli_fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+  (void)zsock_setsockopt(cli_fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+
+  char *buf = k_malloc(1536);
+  if (!buf) {
+    send_json_response(cli_fd, "503 Service Unavailable",
+                       "{\"ok\":false,\"error\":\"Out of memory\"}");
+    return;
+  }
+
+  size_t total_read = 0;
+  if (initial_len > 1535) {
+    initial_len = 1535;
+  }
+  memcpy(buf, initial, initial_len);
+  total_read = initial_len;
+  buf[total_read] = '\0';
+
+  char *hdr_end = strstr(buf, "\r\n\r\n");
+  while (!hdr_end && total_read < 1535) {
+    ssize_t r = zsock_recv(cli_fd, buf + total_read, 1535 - total_read, 0);
+    if (r <= 0) {
+      break;
+    }
+    total_read += (size_t)r;
+    buf[total_read] = '\0';
+    hdr_end = strstr(buf, "\r\n\r\n");
+  }
+
+  if (!hdr_end) {
+    k_free(buf);
+    send_json_response(cli_fd, "400 Bad Request",
+                       "{\"ok\":false,\"error\":\"Incomplete HTTP headers\"}");
+    return;
+  }
+
+  char cl_str[24] = "";
+  char sha_str[65] = "";
+  if (!extract_http_header(buf, "Content-Length", cl_str, sizeof(cl_str))) {
+    k_free(buf);
+    send_json_response(cli_fd, "411 Length Required",
+                       "{\"ok\":false,\"error\":\"Missing Content-Length\"}");
+    return;
+  }
+  if (has_http_header(buf, "X-SHA256") &&
+      !extract_http_header(buf, "X-SHA256", sha_str, sizeof(sha_str))) {
+    k_free(buf);
+    send_json_response(cli_fd, "400 Bad Request",
+                       "{\"ok\":false,\"error\":\"Malformed X-SHA256 header\"}");
+    return;
+  }
+  size_t content_len = (size_t)strtoul(cl_str, NULL, 10);
+
+  char err[64] = "";
+  int rc = ota_mgr_begin(content_len, sha_str, false, err, sizeof(err));
+  if (rc != 0) {
+    char resp[128];
+    snprintf(resp, sizeof(resp), "{\"ok\":false,\"error\":\"%.63s\"}", err);
+    k_free(buf);
+    send_json_response(cli_fd, (rc == -EBUSY || rc == -EAGAIN) ? "409 Conflict" : "400 Bad Request",
+                       resp);
+    return;
+  }
+
+  /* Write any body bytes already buffered past \r\n\r\n */
+  size_t body_off = (size_t)((hdr_end + 4) - buf);
+  size_t initial_body = (total_read > body_off) ? (total_read - body_off) : 0;
+  size_t received = 0;
+  if (initial_body > 0) {
+    rc = ota_mgr_write((const uint8_t *)(buf + body_off), initial_body);
+    if (rc != 0) {
+      k_free(buf);
+      send_json_response(cli_fd, "400 Bad Request",
+                         "{\"ok\":false,\"error\":\"Invalid firmware image\"}");
+      return;
+    }
+    received += initial_body;
+  }
+
+  while (received < content_len) {
+    size_t want = content_len - received;
+    if (want > 1024) {
+      want = 1024;
+    }
+    ssize_t r = zsock_recv(cli_fd, buf, want, 0);
+    if (r <= 0) {
+      k_free(buf);
+      ota_mgr_abort("Upload connection interrupted");
+      send_json_response(cli_fd, "400 Bad Request",
+                         "{\"ok\":false,\"error\":\"Connection dropped\"}");
+      return;
+    }
+    rc = ota_mgr_write((const uint8_t *)buf, (size_t)r);
+    if (rc != 0) {
+      k_free(buf);
+      send_json_response(cli_fd, "400 Bad Request",
+                         "{\"ok\":false,\"error\":\"Firmware write/validation failed\"}");
+      return;
+    }
+    received += (size_t)r;
+  }
+
+  k_free(buf);
+
+  rc = ota_mgr_finish(err, sizeof(err));
+  if (rc != 0) {
+    char resp[128];
+    snprintf(resp, sizeof(resp), "{\"ok\":false,\"error\":\"%.63s\"}", err);
+    send_json_response(cli_fd, "400 Bad Request", resp);
+    return;
+  }
+
+  send_json_response(cli_fd, "200 OK", "{\"ok\":true,\"rebooting\":true}");
+  zsock_close(cli_fd);
+  ota_mgr_reboot_after(600);
+}
+
 static void serve_csv_download(int cli_fd, const char *filename) {
   /* Security: validate filename format */
   if (!is_safe_csv_name(filename)) {
@@ -227,7 +548,7 @@ static void serve_csv_download(int cli_fd, const char *filename) {
   }
 
   char path[128];
-  snprintf(path, sizeof(path), "/SD:/LOGS/%s", filename);
+  snprintf(path, sizeof(path), "/SD:/LOGS/%.32s", filename);
 
   struct fs_file_t file;
   fs_file_t_init(&file);
@@ -235,7 +556,7 @@ static void serve_csv_download(int cli_fd, const char *filename) {
   sen69c_spi3_bus_lock();
   if (fs_open(&file, path, FS_O_READ) != 0) {
     /* Fallback check in root /SD:/ */
-    snprintf(path, sizeof(path), "/SD:/%s", filename);
+    snprintf(path, sizeof(path), "/SD:/%.32s", filename);
     if (fs_open(&file, path, FS_O_READ) != 0) {
       sen69c_spi3_bus_unlock();
       send_http_404(cli_fd);
@@ -310,7 +631,21 @@ void sd_http_server_process(void) {
   ssize_t r = zsock_recv(cli_fd, req, sizeof(req) - 1, 0);
   if (r > 0) {
     req[r] = '\0';
-    if (strncmp(req, "GET /download/", 14) == 0) {
+    if (strncmp(req, "POST /api/ota ", 14) == 0 ||
+        strncmp(req, "POST /api/ota?", 14) == 0) {
+      handle_ota_upload(cli_fd, req, (size_t)r);
+      /* handle_ota_upload either reboots or returns for close */
+      if (!ota_mgr_is_active()) {
+        zsock_close(cli_fd);
+      }
+      return;
+    } else if (strncmp(req, "GET /api/ota/status ", 20) == 0 ||
+               strncmp(req, "GET /api/ota/status?", 20) == 0) {
+      serve_ota_status_json(cli_fd);
+    } else if (strncmp(req, "GET /update ", 12) == 0 ||
+               strncmp(req, "GET /update?", 12) == 0) {
+      serve_ota_page(cli_fd);
+    } else if (strncmp(req, "GET /download/", 14) == 0) {
       char *end = strchr(&req[14], ' ');
       if (end) {
         *end = '\0';

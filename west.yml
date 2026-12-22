@@ -16,6 +16,7 @@ manifest:
           - hal_espressif
           - lvgl
           - mbedtls
+          - mcuboot
           - picolibc
           - zcbor
 

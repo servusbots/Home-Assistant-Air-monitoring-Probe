@@ -4,6 +4,8 @@ set(DTC_OVERLAY_FILE "${CMAKE_CURRENT_SOURCE_DIR}/app.overlay" CACHE STRING "" F
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(cyd_sen69c_air_probe)
 
+zephyr_include_directories(include)
+
 target_include_directories(app PRIVATE
     include
     src/drivers
@@ -12,6 +14,7 @@ target_include_directories(app PRIVATE
     src/ha_integration
     src/ui
     src/power
+    src/ota
 )
 
 target_sources(app PRIVATE
@@ -28,5 +31,6 @@ target_sources(app PRIVATE
     src/ui/servus_logo.c
     src/power/power_backlight_mgr.c
     src/power/battery_mgr.c
+    src/ota/ota_mgr.c
 )
 

@@ -182,6 +182,35 @@ static enum maint_action_mode s_maint_mode = MAINT_NONE;
 static int64_t s_maint_end_ms;
 static int64_t s_complete_popup_end_ms;
 
+/* OTA Firmware Update Progress Modal Overlay (Thread-Safe Marshaling) */
+static lv_obj_t *s_popup_ota;
+static lv_obj_t *s_lbl_ota_title;
+static lv_obj_t *s_lbl_ota_detail;
+static lv_obj_t *s_lbl_ota_hint;
+static K_MUTEX_DEFINE(s_ota_ui_mutex);
+static bool s_ota_ui_dirty;
+static bool s_ota_ui_active;
+static uint8_t s_ota_ui_pct;
+static char s_ota_ui_text[48];
+
+void ui_set_ota_progress(bool active, uint8_t pct, const char *status_text)
+{
+	k_mutex_lock(&s_ota_ui_mutex, K_FOREVER);
+	s_ota_ui_active = active;
+	s_ota_ui_pct = pct;
+	if (status_text && status_text[0] != '\0') {
+		strncpy(s_ota_ui_text, status_text, sizeof(s_ota_ui_text) - 1);
+		s_ota_ui_text[sizeof(s_ota_ui_text) - 1] = '\0';
+	} else if (active) {
+		snprintf(s_ota_ui_text, sizeof(s_ota_ui_text), "Updating: %u%%",
+			 (unsigned int)pct);
+	} else {
+		s_ota_ui_text[0] = '\0';
+	}
+	s_ota_ui_dirty = true;
+	k_mutex_unlock(&s_ota_ui_mutex);
+}
+
 static bool any_sensor_flashing(void)
 {
 	if (!g_cfg.alerts_enabled) {
@@ -1422,8 +1451,8 @@ static void export_sd_btn_cb(lv_event_t *e)
 {
 	ARG_UNUSED(e);
 	power_backlight_notify_touch();
-	LOG_INF("USB SD Log Export triggered from Screen 5 Tools");
-	sd_logger_dump_logs_to_uart();
+	LOG_INF("USB SD Log Export queued from Screen 5 Tools (async background thread)");
+	sd_logger_request_uart_export();
 }
 
 static void brt_slider_cb(lv_event_t *e)
@@ -2264,7 +2293,7 @@ int ui_four_screens_init(void)
 	lv_obj_t *lbl_sub = lv_label_create(splash);
 	lv_obj_set_style_text_font(lbl_sub, &lv_font_montserrat_12, 0);
 	lv_obj_set_style_text_color(lbl_sub, lv_color_hex(0x94A3B8), 0);
-	lv_label_set_text(lbl_sub, "v57");
+	lv_label_set_text(lbl_sub, APP_FW_VERSION_STR);
 	lv_obj_align(lbl_sub, LV_ALIGN_TOP_MID, 0, is_landscape ? 172 : 188);
 
 	/* Clean 1.5-second boot splash display */
@@ -2451,6 +2480,9 @@ int ui_four_screens_init(void)
 
 	/* 4d. Sensor Selection Modal for Tab 1 and Tab 3 Custom Cards */
 	build_sensor_picker_modal(scr);
+
+	/* NOTE: s_popup_ota is lazy-created ONLY during active OTA transfers and
+	 * deleted when finished so ~956 B of LVGL heap remains free for cards/dropdowns/keyboard. */
 
 	/* 5. Initialize CYD XPT2046 Resistive Touch Controller & Register LVGL Pointer Driver */
 	(void)cyd_touch_init();
@@ -2690,6 +2722,85 @@ void ui_four_screens_update(const struct sen69c_sample *sample,
 		bool en = s_alerts_sync_val;
 		s_alerts_sync_pending = false;
 		apply_alerts_enabled_state(en);
+	}
+
+	/* 0-ota. Apply thread-safe lazy OTA firmware update modal overlay */
+	if (k_mutex_lock(&s_ota_ui_mutex, K_NO_WAIT) == 0) {
+		if (s_ota_ui_dirty) {
+			bool active = s_ota_ui_active;
+			char txt[48];
+			strncpy(txt, s_ota_ui_text, sizeof(txt) - 1);
+			txt[sizeof(txt) - 1] = '\0';
+			s_ota_ui_dirty = false;
+			k_mutex_unlock(&s_ota_ui_mutex);
+
+			if (active) {
+				power_backlight_notify_touch();
+				if (!s_popup_ota) {
+					lv_obj_t *scr = lv_scr_act();
+					bool is_ls = (lv_disp_get_hor_res(NULL) == 320);
+					s_popup_ota = lv_obj_create(scr);
+					if (s_popup_ota) {
+						lv_obj_set_size(s_popup_ota, is_ls ? 260 : 220, 95);
+						lv_obj_center(s_popup_ota);
+						lv_obj_set_style_bg_color(s_popup_ota, lv_color_hex(0x0F172A), 0);
+						lv_obj_set_style_border_color(s_popup_ota, lv_color_hex(0x38BDF8), 0);
+						lv_obj_set_style_border_width(s_popup_ota, 3, 0);
+						lv_obj_set_style_radius(s_popup_ota, 10, 0);
+						lv_obj_set_style_pad_all(s_popup_ota, 4, 0);
+						lv_obj_clear_flag(s_popup_ota, LV_OBJ_FLAG_SCROLLABLE);
+
+						s_lbl_ota_title = lv_label_create(s_popup_ota);
+						if (s_lbl_ota_title) {
+							lv_obj_set_width(s_lbl_ota_title, is_ls ? 244 : 204);
+							lv_label_set_long_mode(s_lbl_ota_title, LV_LABEL_LONG_CLIP);
+							lv_obj_align(s_lbl_ota_title, LV_ALIGN_TOP_MID, 0, 6);
+							lv_obj_set_style_text_font(s_lbl_ota_title, &lv_font_montserrat_14, 0);
+							lv_obj_set_style_text_align(s_lbl_ota_title, LV_TEXT_ALIGN_CENTER, 0);
+							lv_obj_set_style_text_color(s_lbl_ota_title, lv_color_hex(0x38BDF8), 0);
+							lv_label_set_text(s_lbl_ota_title, "FIRMWARE UPDATE");
+						}
+
+						s_lbl_ota_detail = lv_label_create(s_popup_ota);
+						if (s_lbl_ota_detail) {
+							lv_obj_set_width(s_lbl_ota_detail, is_ls ? 244 : 204);
+							lv_label_set_long_mode(s_lbl_ota_detail, LV_LABEL_LONG_CLIP);
+							lv_obj_align(s_lbl_ota_detail, LV_ALIGN_CENTER, 0, 2);
+							lv_obj_add_style(s_lbl_ota_detail, &s_style_font12_center, 0);
+							lv_obj_set_style_text_color(s_lbl_ota_detail, lv_color_hex(0xF8FAFC), 0);
+						}
+
+						s_lbl_ota_hint = lv_label_create(s_popup_ota);
+						if (s_lbl_ota_hint) {
+							lv_obj_set_width(s_lbl_ota_hint, is_ls ? 244 : 204);
+							lv_label_set_long_mode(s_lbl_ota_hint, LV_LABEL_LONG_CLIP);
+							lv_obj_align(s_lbl_ota_hint, LV_ALIGN_BOTTOM_MID, 0, -6);
+							lv_obj_add_style(s_lbl_ota_hint, &s_style_font12_muted, 0);
+							lv_obj_set_style_text_align(s_lbl_ota_hint, LV_TEXT_ALIGN_CENTER, 0);
+							lv_label_set_text(s_lbl_ota_hint, "Do not unplug power");
+						}
+					}
+				}
+				if (s_lbl_ota_detail) {
+					lv_label_set_text(s_lbl_ota_detail, txt);
+				}
+				if (s_popup_ota) {
+					lv_obj_move_foreground(s_popup_ota);
+				}
+			} else if (s_popup_ota) {
+				lv_obj_del(s_popup_ota);
+				s_popup_ota = NULL;
+				s_lbl_ota_title = NULL;
+				s_lbl_ota_detail = NULL;
+				s_lbl_ota_hint = NULL;
+			}
+		} else {
+			bool active = s_ota_ui_active;
+			k_mutex_unlock(&s_ota_ui_mutex);
+			if (active) {
+				power_backlight_notify_touch();
+			}
+		}
 	}
 
 	/* 0. Handle SEN69C Maintenance Commands, Red Screen Flashing & 5s COMPLETE Pop-Up */

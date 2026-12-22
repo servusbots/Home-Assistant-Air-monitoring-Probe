@@ -442,7 +442,7 @@ void battery_mgr_enter_protection_sleep(void)
 	LOG_ERR("CRITICAL LOW BATTERY (%d mV)! Shutting down peripherals and entering 30s deep sleep...",
 		st.voltage_mv);
 	(void)sen69c_set_measurement_active(false);
-	(void)wifi_sntp_disconnect();
+	wifi_sntp_request_disconnect();
 	power_backlight_enter_critical_sleep();
 	k_msleep(200);
 	esp_sleep_enable_timer_wakeup(30ULL * 1000000ULL);

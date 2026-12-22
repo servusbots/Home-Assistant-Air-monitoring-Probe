@@ -7,6 +7,7 @@
 #include "battery_mgr.h"
 #include "hass_esphome_api.h"
 #include "nvs_settings.h"
+#include "ota_mgr.h"
 #include "power_backlight_mgr.h"
 #include "sen69c_driver.h"
 #include "sd_http_server.h"
@@ -17,6 +18,7 @@
 #include "cyd_touch.h"
 #include <lvgl.h>
 #include <zephyr/drivers/display.h>
+#include <zephyr/drivers/watchdog.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/logging/log_ctrl.h>
@@ -31,7 +33,8 @@ struct sen69c_sample g_latest_sample;
 struct sensor_history_ring g_history;
 char g_device_id[24];
 char g_mac_str[18];
-volatile int64_t g_ui_last_heartbeat_ms = 0;
+static atomic_t s_ui_hb_armed = ATOMIC_INIT(0);
+static atomic_t s_ui_last_hb_ms32 = ATOMIC_INIT(0);
 
 /* System Fatal Error Handler Override: Never freeze permanently in zombie halt
  */
@@ -48,12 +51,12 @@ void k_sys_fatal_error_handler(unsigned int reason,
 }
 
 /* ==========================================================================
- * Thread 0: Autonomous UI Watchdog Thread (Priority 4)
- * Monitors main UI thread heartbeat; executes clean warm reboot if UI hangs >
- * 5s
+ * Thread 0: Autonomous UI Watchdog Thread (Cooperative Priority -1)
+ * Strictly HIGHER priority than main() (0) so it ALWAYS preempts a stuck UI
+ * loop; executes clean warm reboot if UI heartbeat stalls > 5s.
  * ========================================================================== */
 #define WATCHDOG_THREAD_STACK_SIZE 1536
-#define WATCHDOG_THREAD_PRIORITY 4
+#define WATCHDOG_THREAD_PRIORITY -1
 
 static void ui_watchdog_thread_fn(void *p1, void *p2, void *p3) {
   ARG_UNUSED(p1);
@@ -65,19 +68,22 @@ static void ui_watchdog_thread_fn(void *p1, void *p2, void *p3) {
 
   while (1) {
     k_sleep(K_SECONDS(1));
-    int64_t now_ms = k_uptime_get();
-    int64_t last = g_ui_last_heartbeat_ms;
-    if (last > 0 && (now_ms - last > 5000)) {
-      log_panic();
-      LOG_ERR(
-          "=================================================================");
-      LOG_ERR("[WATCHDOG PANIC] UI Main Thread Stalled for %lld ms!",
-              (long long)(now_ms - last));
-      LOG_ERR("Executing Autonomous Clean Warm Reboot to restore display...");
-      LOG_ERR(
-          "=================================================================");
-      k_busy_wait(100000);
-      sys_reboot(SYS_REBOOT_WARM);
+    if (atomic_get(&s_ui_hb_armed)) {
+      uint32_t now32 = k_uptime_get_32();
+      uint32_t last32 = (uint32_t)atomic_get(&s_ui_last_hb_ms32);
+      int32_t delta = (int32_t)(now32 - last32);
+      if (delta > 5000) {
+        log_panic();
+        LOG_ERR(
+            "=================================================================");
+        LOG_ERR("[WATCHDOG PANIC] UI Main Thread Stalled for %d ms!",
+                (int)delta);
+        LOG_ERR("Executing Autonomous Clean Warm Reboot to restore display...");
+        LOG_ERR(
+            "=================================================================");
+        k_busy_wait(100000);
+        sys_reboot(SYS_REBOOT_WARM);
+      }
     }
   }
 }
@@ -365,6 +371,9 @@ static void net_hass_thread_fn(void *p1, void *p2, void *p3) {
     /* 5. Process Automatic Offline Log Sync to Home Assistant */
     hass_log_sync_process();
 
+    /* 6. Process Home Assistant OTA Check / LAN HTTP Pull Requests */
+    ota_mgr_process();
+
     k_msleep(50);
   }
 }
@@ -376,7 +385,7 @@ K_THREAD_DEFINE(net_hass_tid, NET_THREAD_STACK_SIZE, net_hass_thread_fn, NULL,
  * Main Thread: Hardware Init, 5-Screen LVGL Loop & Power Manager Tick
  * ========================================================================== */
 int main(void) {
-  LOG_INF("=== Starting CYD + Sensirion SEN69C Unified Air Quality Probe (v057) ===");
+  LOG_INF("=== Starting CYD + Sensirion SEN69C Unified Air Quality Probe (" APP_FW_VERSION_PADDED ") ===");
 
   /* 0. Optional LiPo Battery ADC Init & Critical Deep-Sleep Wake Guard */
   (void)battery_mgr_init();
@@ -420,6 +429,7 @@ int main(void) {
   hass_esphome_init();
   sd_http_server_init();
   hass_log_sync_init();
+  ota_mgr_init();
 
   /* 3. Initialize MicroSD Card Storage & FATFS */
   (void)sd_logger_init();
@@ -433,12 +443,40 @@ int main(void) {
   /* 6. Build 5-Screen LVGL Touchscreen Interface on ILI9341 */
   (void)ui_four_screens_init();
 
+  /* 7. Arm ESP32 Hardware Watchdog (WDT0) as final unfreeze failsafe (16s SOC reset) */
+  const struct device *wdt_dev = DEVICE_DT_GET(DT_ALIAS(watchdog0));
+  int wdt_chan = -1;
+  if (device_is_ready(wdt_dev)) {
+    struct wdt_timeout_cfg wdt_cfg = {
+        .window = { .min = 0U, .max = 8000U }, /* Stage0 INT 8s + Stage1 RESET 8s = 16s */
+        .callback = NULL,
+        .flags = WDT_FLAG_RESET_SOC,
+    };
+    wdt_chan = wdt_install_timeout(wdt_dev, &wdt_cfg);
+    if (wdt_chan >= 0 && wdt_setup(wdt_dev, 0) == 0) {
+      LOG_INF("Hardware WDT0 armed (16s SOC reset guard, chan=%d)", wdt_chan);
+    } else {
+      LOG_WRN("Hardware WDT0 setup failed (chan=%d)", wdt_chan);
+      wdt_chan = -1;
+    }
+  } else {
+    LOG_WRN("Hardware WDT0 device not ready");
+  }
+
   int64_t last_1s_tick = 0;
 
   while (1) {
     int64_t now = k_uptime_get();
     if (now - last_1s_tick >= 1000) {
       last_1s_tick = now;
+
+      /* Feed hardware WDT0 only when main UI loop is actively ticking */
+      if (wdt_chan >= 0) {
+        (void)wdt_feed(wdt_dev, wdt_chan);
+      }
+
+      /* Confirm newly swapped MCUboot image permanent once healthy (>=15s uptime) */
+      ota_mgr_confirm_if_healthy();
 
       struct sen69c_sample snap;
       struct sensor_history_ring hist_snap;
@@ -461,7 +499,8 @@ int main(void) {
       ui_four_screens_update(NULL, NULL);
     }
 
-    g_ui_last_heartbeat_ms = k_uptime_get();
+    atomic_set(&s_ui_last_hb_ms32, (atomic_val_t)k_uptime_get_32());
+    atomic_set(&s_ui_hb_armed, 1);
     battery_mgr_sleep_and_sample_33ms();
   }
 

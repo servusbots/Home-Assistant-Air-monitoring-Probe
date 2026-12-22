@@ -12,6 +12,7 @@
 / {
 	chosen {
 		zephyr,display = &ili9341;
+		zephyr,code-partition = &slot0_partition;
 	};
 
 	aliases {
@@ -178,5 +179,42 @@
 /* Enable ESP32 Wi-Fi hardware peripheral */
 &wifi {
 	status = "okay";
+};
+
+/* Custom 4MB Flash Partition Layout for MCUboot A/B OTA (keeps NVS at 0x250000) */
+&flash0 {
+	/delete-node/ partitions;
+
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@1000 {
+			label = "mcuboot";
+			reg = <0x00001000 0x0001F000>;
+			read-only;
+		};
+
+		slot0_partition: partition@20000 {
+			label = "image-0";
+			reg = <0x00020000 0x00190000>;
+		};
+
+		scratch_partition: partition@210000 {
+			label = "image-scratch";
+			reg = <0x00210000 0x00040000>;
+		};
+
+		storage_partition: partition@250000 {
+			label = "storage";
+			reg = <0x00250000 0x00006000>;
+		};
+
+		slot1_partition: partition@260000 {
+			label = "image-1";
+			reg = <0x00260000 0x00190000>;
+		};
+	};
 };
 

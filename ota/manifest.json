@@ -1,0 +1,8 @@
+{
+  "version": 58,
+  "tag": "v58",
+  "file": "air_probe_v058_ota.bin",
+  "size": 1002762,
+  "sha256": "4643136116a257f2afc779afe5c9913335d73250b9b9e908f196852c910a8f55",
+  "notes": "MCUboot dual-slot signed OTA with auto-rollback, standalone Web OTA (/update), Home Assistant midnight 12AM Yes/No OTA, and LVGL heap + hardware WDT0 freeze protection."
+}
