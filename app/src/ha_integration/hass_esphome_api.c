@@ -27,27 +27,32 @@
 #include <errno.h>
 #include <math.h>
 #include <stdio.h>
+#include <zephyr/net/mdns_responder.h>
+#include <zephyr/sys/byteorder.h>
 #include <string.h>
 
 LOG_MODULE_REGISTER(esphome_api, LOG_LEVEL_INF);
 
 /* ==========================================================================
- * 1. mDNS / DNS-SD Advertisement (_esphomelib._tcp.local. on Port 6053)
+ * 1. Dynamic mDNS / DNS-SD Advertisement (Unique g_device_id, BE16 ports, RFC 6763 TXT)
+ *    Registers both _esphomelib._tcp.local (6053) and _http._tcp.local (80).
  * ========================================================================== */
 #define ESPHOME_DEFAULT_PORT 6053
-static const uint16_t s_esphome_port = ESPHOME_DEFAULT_PORT;
+static const uint16_t s_esphome_port_be = sys_cpu_to_be16(ESPHOME_DEFAULT_PORT);
+static const uint16_t s_http_port_be = sys_cpu_to_be16(80);
 
-static const char *const s_esphome_txt[] = {
-	"version=2026.10.0",
-	"board=esp32-2432s028r",
-	"platform=ESP32",
-	"network=wifi",
-	NULL
-};
+static const char s_esphome_txt[] =
+	"\x11" "version=2026.10.0"
+	"\x15" "board=esp32-2432s028r"
+	"\x0e" "platform=ESP32"
+	"\x0c" "network=wifi";
 
-DNS_SD_REGISTER_SERVICE(esphome_mdns_svc, CONFIG_NET_HOSTNAME,
-			"_esphomelib", "_tcp", "local", s_esphome_txt,
-			&s_esphome_port);
+static const char s_http_txt[] =
+	"\x06" "path=/"
+	"\x15" "board=esp32-2432s028r"
+	"\x18" "app=servusbots-air-probe";
+
+static struct dns_sd_rec s_mdns_ext_recs[2];
 
 /* ==========================================================================
  * 2. ESPHome Native API Message Type IDs (from official api.proto)
@@ -277,7 +282,9 @@ static int esphome_send_frame_checked(int slot, int expected_fd, bool require_su
 		return -EINVAL;
 	}
 
-	k_mutex_lock(&s_socket_mutex, K_FOREVER);
+	if (k_mutex_lock(&s_socket_mutex, K_MSEC(100)) != 0) {
+		return -EBUSY;
+	}
 	if (s_clients[slot].fd < 0 ||
 	    (expected_fd >= 0 && s_clients[slot].fd != expected_fd) ||
 	    (require_subscribed && !s_clients[slot].subscribed)) {
@@ -305,7 +312,7 @@ static int esphome_send_frame_checked(int slot, int expected_fd, bool require_su
 	size_t sent_total = 0;
 	int retries = 0;
 
-	while (sent_total < total && retries < 150) {
+	while (sent_total < total && retries < 30) {
 		ssize_t sent = zsock_send(s_clients[slot].fd, &frame[sent_total], total - sent_total, 0);
 		if (sent > 0) {
 			sent_total += (size_t)sent;
@@ -1029,6 +1036,7 @@ static void handle_select_command(const uint8_t *payload, size_t len)
 			(void)app_settings_save_orientation(new_orient);
 			(void)hass_esphome_publish_orientation(new_orient);
 			k_sleep(K_MSEC(500));
+			app_settings_lock_for_reboot();
 			sys_reboot(SYS_REBOOT_WARM);
 		}
 	} else {
@@ -1463,6 +1471,18 @@ static int ensure_listen_socket(void)
 	return 0;
 }
 
+void hass_esphome_mark_pending_power_mode(enum app_power_mode mode)
+{
+	s_pending_power_mode = (int8_t)mode;
+	s_pending_power_mode_until_ms = k_uptime_get() + 500LL;
+}
+
+void hass_esphome_mark_pending_alerts(bool enabled)
+{
+	s_pending_alerts_en = enabled ? 1 : 0;
+	s_pending_alerts_until_ms = k_uptime_get() + 500LL;
+}
+
 void hass_esphome_init(void)
 {
 	s_listen_fd = -1;
@@ -1477,6 +1497,31 @@ void hass_esphome_init(void)
 	s_pending_power_mode_until_ms = 0;
 	s_pending_alerts_en = -1;
 	s_pending_alerts_until_ms = 0;
+
+	/* Register unique per-probe DNS-SD records (BE16 ports + RFC 6763 TXT) */
+	s_mdns_ext_recs[0] = (struct dns_sd_rec){
+		.instance = g_device_id,
+		.service = "_esphomelib",
+		.proto = "_tcp",
+		.domain = "local",
+		.text = s_esphome_txt,
+		.text_size = sizeof(s_esphome_txt) - 1,
+		.port = &s_esphome_port_be,
+	};
+	s_mdns_ext_recs[1] = (struct dns_sd_rec){
+		.instance = g_device_id,
+		.service = "_http",
+		.proto = "_tcp",
+		.domain = "local",
+		.text = s_http_txt,
+		.text_size = sizeof(s_http_txt) - 1,
+		.port = &s_http_port_be,
+	};
+	int mdns_rc = mdns_responder_set_ext_records(s_mdns_ext_recs,
+						     ARRAY_SIZE(s_mdns_ext_recs));
+	if (mdns_rc != 0) {
+		LOG_WRN("mDNS ext record register failed (rc=%d)", mdns_rc);
+	}
 }
 
 void hass_esphome_process(void)

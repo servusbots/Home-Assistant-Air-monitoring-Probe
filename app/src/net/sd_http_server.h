@@ -18,4 +18,9 @@ void sd_http_server_init(void);
  */
 void sd_http_server_process(void);
 
+/**
+ * @brief Return true while a non-blocking dashboard HTTP stream is active.
+ */
+bool sd_http_server_has_active_stream(void);
+
 #endif /* SD_HTTP_SERVER_H_ */

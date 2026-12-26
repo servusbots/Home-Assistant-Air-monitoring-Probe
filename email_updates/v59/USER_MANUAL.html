@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Air Quality Monitoring Probe — Complete User Manual</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #38bdf8;
+      --bg: #0f172a;
+      --page-bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --border: #cbd5e1;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      color: var(--text-main);
+      background-color: var(--page-bg);
+      padding: 32px 16px;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 44px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 12px;
+    }
+    h2 {
+      font-size: 1.55rem;
+      color: var(--primary-dark);
+      margin-top: 40px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    h3 {
+      font-size: 1.25rem;
+      color: var(--text-main);
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+    h4 {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+    p { margin-bottom: 14px; color: var(--text-muted); font-size: 1.02rem; }
+    ul, ol { margin-left: 28px; margin-bottom: 16px; color: var(--text-muted); }
+    li { margin-bottom: 6px; }
+    strong { color: var(--text-main); }
+    code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.9em;
+      border: 1px solid #cbd5e1;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px 20px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 16px 0;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0 28px 0;
+      font-size: 0.95rem;
+      overflow-x: auto;
+      display: block;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    blockquote {
+      background: #f0f9ff;
+      border-left: 5px solid var(--primary);
+      padding: 14px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+      color: var(--text-muted);
+    }
+    blockquote strong { color: var(--primary-dark); }
+    hr {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 36px 0;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+    td img {
+      width: 150px;
+      height: 150px;
+      image-rendering: pixelated;
+      display: block;
+      margin: 8px auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Air Quality Monitoring Probe — Complete User Manual</h1>
+<blockquote>
+<p><strong>Hardware:</strong> ELEGOO 2.8&quot; ESP32 Touch Display (<code>ESP32-2432S028R Plus</code> / <code>E32R28T</code> White &amp; Classic Yellow CYD) + Sensirion <code>SEN69C-SIN-T</code><br />
+<strong>Firmware:</strong> Zephyr RTOS v3.7+ • Firmware v059 (v59: Built-In Multi-Probe Tablet / PWA Web Dashboard at <code>http://&lt;probe-ip&gt;/</code>, Non-Blocking HTTP Streaming, mDNS DNS-SD Fix, plus all v58 MCUboot OTA, WDT0 Freeze Protection &amp; v57/v56 fixes) • LVGL v8.3.x GUI<br />
+<strong>Safety Standards:</strong> OSHA 29 CFR 1910, CDC/NIOSH REL, EPA NAAQS (2024 Breakpoints), ASHRAE Standard 62.1<br />
+<strong>Home Assistant Integration:</strong> ESPHome Native API v1.10 (<code>TCP Port 6053</code>, up to 2 concurrent clients + mDNS <code>_esphomelib._tcp.local</code>) • 18 Core Entities (+ Optional <code>Battery Level %</code> &amp; <code>Battery Voltage V</code> = 20 Total) • Native Firmware Update Entity • Offline SD Auto-Sync Webhook<br />
+<strong>Documentation Formats:</strong> <a href="./USER_MANUAL.html"><code>USER_MANUAL.html</code></a> | <a href="./USER_MANUAL.pdf"><code>USER_MANUAL.pdf</code></a></p>
+</blockquote>
+<hr />
+<h2>Quick Navigation</h2>
+<ol>
+<li><a href="#1-boot-sequence--global-top-status-bar">Boot Sequence &amp; Global Top Status Bar</a>
+<ul>
+<li><a href="#new-unit-power-up-warm-up-stabilization--self-calibration-milestones">New Unit Power-Up: Warm-Up, Stabilization &amp; Self-Calibration Milestones</a></li>
+</ul>
+</li>
+<li><a href="#2-airborne-threat-alerts-touch-acknowledge--master-alerts-toggle-osha--cdc--epa">Airborne Threat Alerts, Touch Acknowledge &amp; Master Alerts Toggle (OSHA / CDC / EPA)</a></li>
+<li><a href="#3-3-way-enclosure-orientation-setup-enclosure-7-4-2--1">3-Way Enclosure Orientation Setup (Enclosure 7, 4, 2 &amp; 1)</a>
+<ul>
+<li><a href="#method-1-direct-3-way-picker-screen-5-tools">Method 1: Direct 3-Way Picker (Screen 5 TOOLS)</a></li>
+<li><a href="#method-2-remote-configuration-via-home-assistant--web-browser-portal">Method 2: Remote Configuration via Home Assistant &amp; Web Browser Portal</a></li>
+</ul>
+</li>
+<li><a href="#4-how-to-set-up-or-switch-wi-fi-timezone--dst-screen-4">How to Set Up or Switch Wi-Fi, Timezone &amp; DST (Screen 4)</a></li>
+<li><a href="#5-how-to-connect-to-home-assistant--microsd-auto-sync">How to Connect to Home Assistant &amp; MicroSD Auto-Sync</a></li>
+<li><a href="#6-complete-5-screen-interface-reference">Complete 5-Screen Interface Reference</a>
+<ul>
+<li><a href="#screen-1-1-all--all-10-sensors-master-overview--row-customization">Screen 1: <code>1: ALL</code> — All 10 Sensors Master Overview &amp; Row Customization</a></li>
+<li><a href="#screen-2-2-graph--real-time-10-sensor-trend-graph--solo-filter">Screen 2: <code>2: GRAPH</code> — Real-Time 10-Sensor Trend Graph &amp; Solo Filter</a></li>
+<li><a href="#screen-3-3-cards--custom-6-sensor-dashboard-long-press-configurable">Screen 3: <code>3: CARDS</code> — Custom 6-Sensor Dashboard (Long-Press Configurable)</a></li>
+<li><a href="#screen-4-4-setup--network-password-reveal-alerts-toggle-sd-fifo-log--power">Screen 4: <code>4: SETUP</code> — Network, Password Reveal, Alerts Toggle, SD FIFO Log &amp; Power</a></li>
+<li><a href="#screen-5-5-tools--sen69c-maintenance-3-way-rotation-lipo-status--usb-export">Screen 5: <code>5: TOOLS</code> — SEN69C Maintenance, 3-Way Rotation, LiPo Status &amp; USB Export</a></li>
+</ul>
+</li>
+<li><a href="#7-microsd-offline-logging--3-way-offload-methods">MicroSD Offline Logging &amp; 3-Way Offload Methods</a></li>
+<li><a href="#8-what-all-10-sen69c-sensors-mean--regulatory-safety-thresholds">What All 10 SEN69C Sensors Mean &amp; Regulatory Safety Thresholds</a></li>
+<li><a href="#9-complete-list-of-home-assistant-entities-18-core--optional-battery-level--voltage">Complete List of Home Assistant Entities (18 Core + Optional Battery Level &amp; Voltage)</a></li>
+<li><a href="#10-device-placement-optional-1s-lipo-battery--maintenance">Device Placement, Optional 1S LiPo Battery &amp; Maintenance</a></li>
+<li><a href="#11-wireless-firmware-updates-ota--web-portal--home-assistant-auto-check">Wireless Firmware Updates (OTA) — Web Portal &amp; Home Assistant Auto-Check</a>
+<ul>
+<li><a href="#one-time-usb-bootstrap-v58">One-Time USB Bootstrap (<code>v58</code>)</a></li>
+<li><a href="#method-1-standalone-web-portal-update-no-home-assistant-required">Method 1: Standalone Web Portal (<code>/update</code>, No Home Assistant Required)</a></li>
+<li><a href="#method-2-home-assistant-midnight-1200-am-auto-check-with-yes--no-prompt">Method 2: Home Assistant Midnight (12:00 AM) Auto-Check with Yes / No Prompt</a></li>
+<li><a href="#on-screen-progress--built-in-safety-protections">On-Screen Progress &amp; Built-In Safety Protections</a></li>
+</ul>
+</li>
+<li><a href="#12-built-in-multi-probe-tablet--browser-dashboard-httpprobe-ip-no-home-assistant-required">Built-In Multi-Probe Tablet &amp; Browser Dashboard (<code>http://&lt;probe-ip&gt;/</code>, No Home Assistant Required)</a>
+<ul>
+<li><a href="#opening-the-dashboard--installing-as-a-tablet-app-pwa">Opening the Dashboard &amp; Installing as a Tablet App (PWA)</a></li>
+<li><a href="#the-3-view-modes-cards-compare--single-probe">The 3 View Modes: Cards, Compare &amp; Single Probe</a></li>
+<li><a href="#managing-multiple-probes--local-network-quick-scan">Managing Multiple Probes &amp; Local Network Quick-Scan</a></li>
+<li><a href="#remote-controls-outdoor-aqi--alert-chime">Remote Controls, Outdoor AQI &amp; Alert Chime</a></li>
+</ul>
+</li>
+<li><a href="#13-frequently-asked-questions-faq">Frequently Asked Questions (FAQ)</a></li>
+</ol>
+<hr />
+<h2>1. Boot Sequence &amp; Global Top Status Bar</h2>
+<p>Plug a standard 5V USB-C power cable into the probe (or run off an optional installed 1S LiPo cell). Upon power-up, the device displays the clean <strong>SERVUS BOTS Air Quality Monitoring Probe (<code>v59</code>)</strong> splash screen for <strong>1.5 seconds</strong> while initializing the Sensirion SEN69C sensor array over I²C (<code>0x6B</code> on SDA=GPIO27, SCL=GPIO18), sampling <code>GPIO 34</code> (<code>ADC1_CH6</code> at <code>333 Hz</code> / <code>3 ms</code> with trimmed <code>p95–p5</code>, <code>MAD</code>, and step-delta analysis) to auto-detect whether a 1S LiPo battery is installed, installing an IRAM-safe SPI flash cache/IRQ guard before loading saved configuration from non-volatile flash (NVS), and initiating Wi-Fi connection (up to 2 attempts, unless Power Mode is set to <code>OFF</code> / Standby). During initial cold warm-up before the first valid sensor frame arrives, the Screen 1 banner shows <strong><code>SEN69C WARMING UP...</code></strong> in cyan. All sensor floating-point math runs with full hardware FPU context saving (<code>CONFIG_FPU_SHARING=y</code>) and atomic pre-publish sanity, range, and PM-hierarchy validation (<code>PM1.0 ≤ PM2.5 ≤ PM4.0 ≤ PM10.0</code>). Starting in <code>v58</code>, the probe boots through the <strong>MCUboot ECDSA-P256 verified bootloader</strong>, automatically confirms a newly installed OTA firmware permanent after running cleanly for <strong>15 seconds</strong>, and rolls back automatically if a test image ever fails. A cooperative priority-<code>-1</code> watchdog paired with the ESP32 hardware watchdog (<code>wdt0</code>, <code>16 s</code> SOC reset) protects against UI or task freezes.</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Startup Warm-Up Protection:</strong> Sensirion environmental sensors require 10–30 seconds for the internal optics, laser, and micro-hotplates to thermally stabilize. During this boot period, uninitialized sensor data codes (<code>0x7FFF</code> / <code>0xFFFF</code>) are automatically filtered to safe ambient baselines, preventing false warning alarms on power-up.</p>
+</blockquote>
+<h3>New Unit Power-Up: Warm-Up, Stabilization &amp; Self-Calibration Milestones</h3>
+<p>Because the Sensirion <strong>SEN69C</strong> integrates multiple sensing technologies (optical laser scattering, photoacoustic NDIR, metal-oxide MOX semiconductor hotplates, capacitive polymer, and electrochemical fuel cells) into one compact housing, different channels reach equilibrium on different timelines:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Channel / Sensor</th>
+<th style="text-align:left">Technology</th>
+<th style="text-align:left">Initial Warm-Up &amp; Read Ready</th>
+<th style="text-align:left">Baseline Learning &amp; Self-Calibration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Particulate Matter</strong><br>($\text{PM}<em>{1.0}$, $\text{PM}</em>{2.5}$, $\text{PM}<em>{4.0}$, $\text{PM}</em>{10}$)</td>
+<td style="text-align:left">Optical laser scattering + micro-fan</td>
+<td style="text-align:left"><strong>30 seconds</strong></td>
+<td style="text-align:left"><strong>Factory Calibrated:</strong> Complete module-level calibration performed by Sensirion before shipping. No field calibration needed. <em>(Automated 10s high-RPM fan cleaning runs weekly).</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Temperature &amp; Humidity</strong></td>
+<td style="text-align:left">CMOSens SHT4x bandgap &amp; capacitive polymer</td>
+<td style="text-align:left"><strong>15 – 30 minutes</strong></td>
+<td style="text-align:left"><strong>Thermal Equilibrium:</strong> Sensors respond in seconds, but require 15–30 minutes to equilibrate with the probe's dual-chamber enclosure and internal electronics. The firmware automatically applies calibrated thermal compensation offsets.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Carbon Dioxide</strong> ($\text{CO}_2$)</td>
+<td style="text-align:left">PASens photoacoustic NDIR</td>
+<td style="text-align:left"><strong>12 hours</strong> (initial setup)<br><em>(1 hour on warm reboot)</em></td>
+<td style="text-align:left"><strong>Automatic Self-Calibration (ASC):</strong> The sensor continuously tracks ambient baselines over a rolling <strong>7-day window</strong>. Must be exposed to fresh outdoor air (~400–420 ppm) at least once every 7 days (e.g. open window or ventilated unoccupied room).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VOC &amp; $\text{NO}_x$ Index</strong></td>
+<td style="text-align:left">Sensirion SGP41 (dual micro-hotplates)</td>
+<td style="text-align:left"><strong>1 – 2 hours</strong> (hotplate conditioning)</td>
+<td style="text-align:left"><strong>Sensirion Gas Index Learning:</strong> The algorithm dynamically adapts to the room's normal environment. Settles to the standard baseline of <strong>100</strong> after <strong>24 to 48 hours</strong> in its permanent location.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Formaldehyde</strong> ($\text{HCHO}$)</td>
+<td style="text-align:left">Micro-electrochemical fuel cell</td>
+<td style="text-align:left"><strong>24 – 48 hours</strong></td>
+<td style="text-align:left"><strong>Electrochemical Equilibration:</strong> Fresh out of packaging/unpowered storage, the internal electrolyte and electrode chemistry requires 24–48 hours of continuous power to settle baseline drift and reach full measurement stability.</td>
+</tr>
+</tbody>
+</table>
+<h4>Key Milestones Timeline for New or Newly Moved Units</h4>
+<pre><code>[ Power On ]
+      │
+      ├─► 0–30s:   Fan spins up, laser pulses, PM1.0/2.5/4.0/10 data immediately accurate
+      │
+      ├─► 15–30m:  Electronics warm-up stabilizes; Temperature &amp; Humidity reach thermal equilibrium
+      │
+      ├─► 1–2h:    MOX hotplates burn off storage humidity/volatiles; VOC/NOx track ambient trends
+      │
+      ├─► 12h:     CO2 photoacoustic cell achieves full rated datasheet accuracy
+      │
+      ├─► 24–48h:  VOC Index baseline finishes adaptive room learning (centers at 100);
+      │            HCHO electrochemical cell reaches full electrolyte equilibrium
+      │
+      └─► Day 7:   CO2 Automatic Self-Calibration (ASC) completes its first rolling 7-day cycle
+</code></pre>
+<h4>Best Practices for Your New Unit's First 48 Hours</h4>
+<ol>
+<li><strong>Keep Power Continuous:</strong> Avoid unplugging or power-cycling the probe during its first 48 hours. Interrupting power resets the adaptive VOC baseline learning window and $\text{CO}_2$ thermal equilibrium.</li>
+<li><strong>Provide Fresh Outdoor Air Once During Week 1:</strong> To allow the $\text{CO}_2$ Automatic Self-Calibration (ASC) to anchor its 400–420 ppm clean-air baseline accurately, ventilate the room with outdoor air at least once during the first 7 days (open a window for 15–30 minutes or operate in an unoccupied, well-ventilated room).</li>
+<li><strong>Avoid Solvents and Cleaning Chemicals Near the Sensor:</strong> During the initial 48-hour burn-in, keep high-proof rubbing alcohol, aerosol sprays, solvent-based glues, and wet paint away from the sensor intake grille. High chemical saturation will temporarily skew the baseline learning of the VOC and HCHO cells.</li>
+</ol>
+<h3>Understanding the Global Top Status Bar</h3>
+<p>Every screen shares a persistent top status bar (<code>Y: 0–26px</code>) and bottom 5-tab navigation bar (<code>Y: 214–240px</code> in Landscape, <code>Y: 294–320px</code> in Portrait), with non-overlapping fixed coordinates so the clock, alert badge, and status icons never collide in either orientation:</p>
+<pre><code>┌────────────────────────────────────────────────────────┐
+│ 11:25:40 PM         [ AIR: OK ]          ((•))  [🏠]  │  &lt;-- Top Bar (Y: 0–26px)
+├────────────────────────────────────────────────────────┤
+│                                                        │
+│                  ACTIVE SCREEN VIEW                    │
+│           (Screen 1, 2, 3, 4, or 5 Body Area)          │
+│                                                        │
+├────────────┬───────────┬───────────┬───────────┬───────┤
+│    ALL     │   GRAPH   │   CARDS   │   SETUP   │ TOOLS │  &lt;-- Nav Bar (Bottom 26px)
+└────────────┴───────────┴───────────┴───────────┴───────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Indicator Region</th>
+<th style="text-align:left">Displayed Icon / Text</th>
+<th style="text-align:left">Meaning &amp; State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Left (Clock / Uptime)</strong></td>
+<td style="text-align:left"><code>11:25:40 PM</code></td>
+<td style="text-align:left"><strong>Clock Synchronized:</strong> Displays local 12-hour (or 24-hour) time with automatic Daylight Saving Time (DST). Synchronized via Google/NIST SNTP servers or Home Assistant.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Left (Before Sync)</strong></td>
+<td style="text-align:left"><code>Up 00:00:25</code></td>
+<td style="text-align:left"><strong>Pre-Sync Counter:</strong> Shown briefly after boot until Wi-Fi connects and acquires network time.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Center (Threat Badge)</strong></td>
+<td style="text-align:left"><code>AIR: OK</code> (Green)</td>
+<td style="text-align:left"><strong>All Clear:</strong> All 10 environmental metrics are safely within standard baseline limits. Full clear badge labels fit cleanly in both Portrait and Landscape even when an optional battery icon is shown.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Center (Threat Badge)</strong></td>
+<td style="text-align:left"><code>ALERTS OFF</code> (Slate Gray)</td>
+<td style="text-align:left"><strong>Alerts Muted:</strong> Master Alerts checkbox on Screen 4 is disabled. Alarms, popups, and flashing are suppressed without interfering with adjacent icons.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Center (Threat Badge)</strong></td>
+<td style="text-align:left"><code>! CAUTION !</code> (Flashing Yellow)</td>
+<td style="text-align:left"><strong>Caution Active:</strong> At least one channel exceeds OSHA/CDC/EPA advisory thresholds. The display and rear LED are actively flashing amber/yellow.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Center (Threat Badge)</strong></td>
+<td style="text-align:left"><code>CAUT (5m)</code> / <code>CAUT (ACK)</code> (Yellow)</td>
+<td style="text-align:left"><strong>Caution Acknowledged:</strong> A user tapped the screen. Flashing is silenced, dark UI background is restored, countdown shows remaining snooze minutes, and the elevated card stays highlighted.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Center (Threat Badge)</strong></td>
+<td style="text-align:left"><code>! TOXIC !</code> (Flashing Red)</td>
+<td style="text-align:left"><strong>Toxic / Hazard Active:</strong> At least one channel exceeds acute health hazard limits. The display and rear LED are aggressively flashing red.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Center (Threat Badge)</strong></td>
+<td style="text-align:left"><code>TOXIC (5m)</code> / <code>TOXIC (ACK)</code> (Red)</td>
+<td style="text-align:left"><strong>Toxic Acknowledged:</strong> A user tapped the screen. Flashing is silenced, dark UI background is restored, countdown shows remaining snooze minutes, and the hazard card stays highlighted red.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Center (Threat Badge)</strong></td>
+<td style="text-align:left"><code>LOW BATTERY</code> (Red)</td>
+<td style="text-align:left"><strong>Optional LiPo Low Battery:</strong> Shown ONLY when a physical 1S LiPo battery is detected (<code>&lt;= 3.50 V</code>). Completely omitted when USB-powered without a battery.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Right (Optional LiPo Battery)</strong></td>
+<td style="text-align:left"><strong>5-Level Battery Icon</strong> (Green / Amber / Red)</td>
+<td style="text-align:left"><strong>Auto-Detected Optional LiPo (<code>GPIO 34</code>):</strong> Icon-only 5-level bar (<code>0..4</code> bars) appears immediately to the left of the Wi-Fi icon ONLY when a real 1S LiPo cell is plugged into <code>JP2</code> (exact <code>%</code> and voltage <code>V</code> appear on Screen 5 <code>TOOLS</code> and in Home Assistant). When running on USB-C with no battery attached, the icon stays hidden and Home Assistant automatically refreshes its entity list to clear battery entities.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Right (Wi-Fi Signal Icon)</strong></td>
+<td style="text-align:left"><strong>3-Arc Wi-Fi Icon</strong> (Green <code>1–3</code> lit arcs)</td>
+<td style="text-align:left"><strong>Connected &amp; Passive RSSI:</strong> Anti-aliased 3-arc signal-strength icon turns <strong>green</strong> when connected (<code>&gt;= -65 dBm</code> = 3 arcs, <code>-78 to -66 dBm</code> = 2 arcs, <code>&lt; -78 dBm</code> = 1 arc over dim unlit outer arcs). Polled purely passively from RAM beacon data at <code>0.33 Hz</code> — <strong>zero RF transmission bursts</strong> and <strong>zero hardware interference</strong> with the <code>SEN69C</code> sensor.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Right (Wi-Fi Offline)</strong></td>
+<td style="text-align:left"><strong>3-Arc Wi-Fi Icon</strong> (Dimmed Gray)</td>
+<td style="text-align:left"><strong>Wi-Fi Disconnected:</strong> Go to <strong>Screen 4 (<code>SETUP</code>)</strong> to configure your network SSID and password.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Right (ESPHome House)</strong></td>
+<td style="text-align:left"><strong>House Emblem</strong> (Green)</td>
+<td style="text-align:left"><strong>Home Assistant Connected:</strong> Classic Home Assistant / ESPHome house emblem with 3-node circuit cutout turns <strong>green</strong> when actively streaming over ESPHome Native API (<code>TCP port 6053</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Right (ESPHome Standby)</strong></td>
+<td style="text-align:left"><strong>House Emblem</strong> (Dimmed Gray)</td>
+<td style="text-align:left"><strong>Listening / Offline:</strong> Probe is waiting for Home Assistant on port <code>6053</code> (or Wi-Fi is offline).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Airborne Threat Alerts &amp; Master Alerts Toggle (OSHA / CDC / EPA)</h2>
+<p>The probe is engineered as a true life-safety environmental monitor. Every second, all 10 channels are evaluated against authoritative <strong>OSHA</strong>, <strong>CDC / NIOSH</strong>, <strong>EPA</strong>, and <strong>ASHRAE</strong> standards.</p>
+<h3>Master Alerts Toggle (<code>[Alerts]</code> Checkbox &amp; HASS Entity)</h3>
+<p>On <strong>Screen 4 (<code>4: SETUP</code>)</strong>, you can toggle the <strong><code>[x] Alerts</code></strong> checkbox:</p>
+<ul>
+<li><strong>Checked (Alerts ON - Default):</strong> Full OSHA/EPA/NIOSH life-safety alert dispatching active. When thresholds are crossed, visual popups, 1.5 Hz flashing, and acoustic tones trigger immediately.</li>
+<li><strong>Unchecked (Alerts OFF):</strong> Mutes all nuisance alarms, central popups, flashing screens, and acoustic siren tones (e.g. during cooking, cleaning, or sleep), while live sensor readings and color metrics remain active. Top status bar displays <code>ALERTS OFF</code>.</li>
+<li><strong>Home Assistant Control:</strong> Exposes bidirectional entity <code>switch.air_quality_probe_probe_alerts_enabled</code> so you can enable or mute life-safety alerts directly from Home Assistant with immediate UI checkbox/Screen 5 synchronization and NVS persistence.</li>
+</ul>
+<h3>Alert Threat Levels</h3>
+<pre><code>                     ┌──────────────────────────────────────────────┐
+                     │          AIR QUALITY MONITOR STATUS          │
+                     └──────────────────────┬───────────────────────┘
+                                            │
+               ┌────────────────────────────┼────────────────────────────┐
+               ▼                            ▼                            ▼
+      ┌─────────────────┐          ┌─────────────────┐          ┌─────────────────┐
+      │     AIR: OK     │          │  CAUTION ALERT  │          │   TOXIC ALARM   │
+      │   (All Safe)    │          │ (OSHA Advisory) │          │  (Acute Hazard) │
+      ├─────────────────┤          ├─────────────────┤          ├─────────────────┤
+      │ • Steady Green  │          │ • 300ms Yellow  │          │ • 300ms Red     │
+      │ • Dark Slate UI │          │   Screen Flash  │          │   Screen Flash  │
+      │ • Rear LED Off  │          │ • Amber Wall-   │          │ • Vivid Red     │
+      │                 │          │   Wash LED      │          │   Wall-Wash LED │
+      └─────────────────┘          └────────┬────────┘          └────────┬────────┘
+                                            │                            │
+                                            └─────────────┬──────────────┘
+                                                          │
+                                                [ TAP TOUCHSCREEN ]
+                                                          │
+                                                          ▼
+                                           ┌─────────────────────────────┐
+                                           │     ACKNOWLEDGED STATE      │
+                                           ├─────────────────────────────┤
+                                           │ • Flashing Halts Instantly  │
+                                           │ • Dark Slate UI Restored    │
+                                           │ • Badge: CAUTION / TOXIC ACK│
+                                           │ • Specific Card Stays Bold  │
+                                           │ • Rear LED: Steady Glow     │
+                                           └─────────────────────────────┘
+</code></pre>
+<h4>1. Caution Alert (Flashing Yellow / Amber)</h4>
+<ul>
+<li><strong>Trigger:</strong> Any sensor crosses into the OSHA / CDC / EPA advisory range (e.g., $\text{CO}<em>2 \ge 1,000\text{ ppm}$, $\text{PM}</em>{2.5} \ge 12.0,\mu\text{g/m}^3$, $\text{HCHO} \ge 80.0\text{ ppb}$, $\text{VOC} \ge 150$, $\text{NO}_x \ge 20$).</li>
+<li><strong>Visual Behavior:</strong>
+<ul>
+<li><strong>Top Status Bar:</strong> Displays compact yellow badge <code>! CAUTION !</code> (bounded strictly to center coordinates, never colliding with the clock or Wi-Fi badges).</li>
+<li><strong>Alarm Notification Modal Card:</strong> A high-contrast rounded card ($260 \times 95\text{ px}$, identical to the Maintenance Complete card) pops up in the screen center identifying the exact culprit metric, live reading, and safe threshold limit (e.g. <code>Formaldehyde: 84.2 ppb / Exceeds limit of 80.0 ppb</code>).</li>
+<li><strong>Screen Pulsing &amp; Wake-on-Alarm:</strong> The display background pulses yellow/amber at a 300 ms cadence. If the probe is in <code>DISP OFF</code> (<code>POWER_MODE_DISPLAY_OFF_REPORT</code>) and Alerts are enabled, the screen automatically wakes up for the configured <strong>Alarm ON</strong> duration.</li>
+<li><strong>Rear LED:</strong> Permanently deactivated across all builds for zero nighttime bedroom glare.</li>
+<li><strong>Sensor Card:</strong> The elevated sensor card turns bright yellow.</li>
+</ul>
+</li>
+</ul>
+<h4>2. Toxic / Hazard Alarm (Flashing Red)</h4>
+<ul>
+<li><strong>Trigger:</strong> Any sensor crosses acute hazard limits (e.g., $\text{CO}<em>2 \ge 2,000\text{ ppm}$, $\text{PM}</em>{2.5} \ge 35.5,\mu\text{g/m}^3$, $\text{PM}_{10} \ge 150,\mu\text{g/m}^3$, $\text{HCHO} \ge 100.0\text{ ppb}$, $\text{VOC} \ge 250$, $\text{NO}_x \ge 50$).</li>
+<li><strong>Visual Behavior:</strong>
+<ul>
+<li><strong>Top Status Bar:</strong> Displays compact crimson badge <code>! TOXIC !</code>.</li>
+<li><strong>Alarm Notification Modal Card:</strong> High-contrast crimson card pops up in the center detailing the acute hazard reading and limit.</li>
+<li><strong>Screen Pulsing &amp; Wake-on-Alarm:</strong> The display background pulses bright red at a 300 ms cadence and automatically wakes the display from <code>DISP OFF</code> mode.</li>
+<li><strong>Rear LED:</strong> Permanently deactivated (front-display alerting only).</li>
+<li><strong>Sensor Card:</strong> The offending sensor card turns bold red.</li>
+</ul>
+</li>
+</ul>
+<h4>3. Configurable Alarm ON / OFF Repeat Cycle &amp; Touch-to-Acknowledge</h4>
+<ul>
+<li><strong>Configurable Timers (Screen 5 <code>TOOLS</code>):</strong> Choose from <strong><code>1 min</code>, <code>5 min</code>, <code>10 min</code>, <code>15 min</code>, <code>30 min</code>, or <code>1 hr</code></strong> (persisted in NVS flash; default <code>5 min</code> ON / <code>5 min</code> OFF):
+<ul>
+<li><strong><code>Alarm ON</code>:</strong> How long the alarm stays actively flashing (and keeps the display awake in <code>DISP OFF</code> mode) per burst before pausing automatically.</li>
+<li><strong><code>Alarm OFF</code>:</strong> How long the alarm stays silent—whether the <code>Alarm ON</code> burst timed out automatically <em>or</em> you tapped the screen to silence it—before re-triggering if the air hazard has not cleared.</li>
+</ul>
+</li>
+<li><strong>How to Silence Early:</strong> Tap anywhere on the touchscreen or directly on the Alarm Notification Modal Card (with finger or stylus). A release-latched touch filter swallows the entire press until your finger lifts so one tap never double-silences a second active alert or triggers a button underneath.</li>
+<li><strong>Independent Per-Sensor Alert, Wake &amp; Silence Tracking:</strong> All 10 SEN69C channels maintain independent active, burst (<code>Alarm ON</code>), and silence (<code>Alarm OFF</code>) timers. For example, if a VOC Caution alert is silenced for 1 hour and a $\text{CO}_2$ Toxic alert fires 15 seconds later, silencing or clearing $\text{CO}_2$ never resets VOC's remaining 1-hour silence timer.</li>
+<li><strong>Instant Action &amp; Repeat Cycle:</strong>
+<ol>
+<li>The Alarm Notification Modal Card <strong>dismisses immediately</strong> and flashing stops.</li>
+<li>The dark slate background (<code>#0F172A</code>) is restored so all sensor numbers remain legible.</li>
+<li>The top badge displays a live minute countdown (e.g., <code>TOXIC (5m)</code> or <code>CAUT (10m)</code>) for the remaining <strong>Alarm OFF</strong> hold.</li>
+<li>The offending sensor card <strong>remains highlighted in yellow or red</strong> so you can identify the culprit.</li>
+<li>In <code>DISP OFF</code> mode, once the alarm pauses or clears, the display automatically returns to sleep (after a 15-second peek if manually tapped).</li>
+</ol>
+</li>
+<li><strong>Continuous Repeat Until Clear:</strong>
+<ul>
+<li>While the hazardous or caution condition persists, the probe cycles <strong><code>Alarm ON</code> → <code>Alarm OFF</code> → <code>Alarm ON</code></strong> until all readings return below threshold.</li>
+</ul>
+</li>
+<li><strong>Automatic Clear &amp; Escalation Rules:</strong>
+<ul>
+<li><strong>Automatic Clear:</strong> Once the room is ventilated and all values drop below caution thresholds, the system automatically cancels the repeat cycle, returns to <code>AIR: OK</code> (green badge), and returns the display to sleep if in <code>DISP OFF</code> mode.</li>
+<li><strong>Escalation Re-Trigger:</strong> If a caution condition is in an <code>Alarm OFF</code> hold, but air quality degrades further into the <strong>Toxic</strong> threshold (e.g., $\text{HCHO}$ rises from $85\text{ ppb}$ to $\ge 100\text{ ppb}$ or $\text{CO}_2$ rises to $\ge 2,000\text{ ppm}$), the system <strong>immediately breaks the OFF hold</strong>, wakes the display, pops up the toxic alert card, and begins flashing Red.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>3. 3-Way Enclosure Orientation Setup (Enclosure 7, 4, 2 &amp; 1)</h2>
+<p>The Air Monitoring Probe firmware features a <strong>Unified Single-Firmware Architecture</strong> supporting <strong>3 display &amp; touch orientations</strong> for multi-stance desk and wall placement (specifically designed for <strong>Enclosure 7</strong> plus legacy Enclosures 1, 2, and 4):</p>
+<ol>
+<li><strong>Vertical / Portrait ($240 \times 320$, <code>0°</code>, USB-C Downward):</strong> Designed for standing upright in <strong>Enclosure 7</strong> (<code>20°</code> tilt), <strong>Enclosure 4</strong>, and <strong>Enclosure 2</strong>. Renders the ergonomic single-column card layout.</li>
+<li><strong>Landscape Right ($320 \times 240$, <code>270°</code>, USB-C Rightward):</strong> Side-laying right stance in <strong>Enclosure 7</strong> (<code>15°</code> tilt) or <strong>Enclosure 1</strong>. Renders the 2-column wide dashboard with touch mapped for USB-C on the right edge.</li>
+<li><strong>Landscape Left ($320 \times 240$, <code>90°</code>, USB-C Leftward):</strong> Side-laying left stance in <strong>Enclosure 7</strong> (<code>15°</code> tilt). Renders the 2-column wide dashboard rotated <code>180°</code> opposite Landscape Right so you can route the USB-C cable out the left side instead.</li>
+</ol>
+<p>Your preferred orientation is permanently saved in the ESP32's non-volatile flash storage (<strong>Zephyr NVS</strong>), so the device retains its configuration through power outages, unplugs, and firmware updates.</p>
+<p>You can switch orientations at any time using either on-device controls or remote controls:</p>
+<hr />
+<h3>Method 1: Direct 3-Way Picker (Screen 5 TOOLS)</h3>
+<ol>
+<li>Tap the <strong><code>TOOLS</code></strong> tab along the bottom navigation bar to open Screen 5.</li>
+<li>In the <strong>Display Rotation (Save &amp; Reboot)</strong> row, tap <strong><code>Rotate Left</code></strong>, <strong><code>Vertical</code></strong>, or <strong><code>Rotate Right</code></strong> directly (the active orientation button is highlighted green).</li>
+<li>The button flashes emerald (<code>Rebooting...</code>), saves the exact orientation to NVS flash, and reboots into the chosen rotation in 1 second.</li>
+</ol>
+<hr />
+<h3>Method 2: Remote Configuration via Home Assistant &amp; Web Browser Portal</h3>
+<p>You can also reorient your probe remotely from your smartphone, tablet, or desktop without touching the device:</p>
+<h4>Option A: Via Home Assistant (ESPHome Native API)</h4>
+<ol>
+<li>In Home Assistant, navigate to <strong>Settings</strong> → <strong>Devices &amp; Services</strong> → <strong>ESPHome</strong>.</li>
+<li>Select your <strong>Air Quality Probe</strong> device card.</li>
+<li>Locate the <strong><code>Display Orientation</code></strong> select entity (<code>select.probe_orientation</code>):
+<ul>
+<li>Options:
+<ul>
+<li><code>Vertical (Portrait)</code></li>
+<li><code>Landscape Right</code></li>
+<li><code>Landscape Left</code></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Change the dropdown to your desired Enclosure 7 stance.</li>
+<li>Home Assistant transmits the native protobuf command over TCP port <code>6053</code>. The probe acknowledges the change, saves to NVS, and executes a clean 1-second warm reboot into the new orientation.</li>
+</ol>
+<h4>Option B: Via Local Web Browser Portal</h4>
+<ol>
+<li>Find your probe's IP address displayed on Screen 4 (<code>SETUP</code>) or in Home Assistant (e.g., <code>192.168.1.50</code>).</li>
+<li>Open any web browser on your phone or PC on the same Wi-Fi network and navigate to:<br />
+<code>http://&lt;probe-ip&gt;/</code> (or <code>http://&lt;probe-ip&gt;/logs</code>)</li>
+<li>At the top of the dashboard, you will see the active orientation and 1-click buttons for <strong><code>Left</code></strong>, <strong><code>Vertical</code></strong>, and <strong><code>Right</code></strong> (or visit <code>http://&lt;probe-ip&gt;/api/set_orientation?mode=left</code>, <code>mode=portrait</code>, or <code>mode=right</code>).</li>
+<li>The webpage displays:<br />
+<em><code>Orientation Updated! Probe is executing a clean reboot into the new orientation...</code></em><br />
+The page automatically refreshes back to your dashboard in 6 seconds once the probe is back online.</li>
+</ol>
+<hr />
+<h2>4. How to Set Up or Switch Wi-Fi, Timezone &amp; DST (Screen 4)</h2>
+<p>All network and device settings are configured directly on the touchscreen—no computer or code re-flashing required.</p>
+<ol>
+<li><strong>Tap the <code>[ 4: SETUP ]</code> Tab:</strong><br />
+Touch the <strong><code>4: SETUP</code></strong> button along the bottom navigation bar.</li>
+<li><strong>Enter or Replace Your 2.4 GHz Wi-Fi SSID &amp; Password:</strong>
+<ul>
+<li>Tap the top-left <strong>Wi-Fi SSID</strong> box. An on-screen touch keyboard pops up automatically. Type your 2.4 GHz Wi-Fi network name (or backspace out an old network and type the new one—switching SSIDs on Screen 4 cleanly disconnects the prior network and DHCP lease before joining the new AP with <strong>no power cycle required</strong>).</li>
+<li>Tap Enter on the SSID keyboard (or tap the <strong>Wi-Fi Password</strong> box) and enter your Wi-Fi password. Clearing the SSID field to blank and tapping <code>Save &amp; Join</code> cleanly disconnects Wi-Fi and stops background reconnects.</li>
+<li><strong>Password Visibility Eye Button (<code>[Show]</code> / <code>[Hide]</code>):</strong> Tap the <code>[Show]</code> button directly beside the password box to reveal your password in plaintext and verify accuracy before saving! Tap <code>[Hide]</code> to mask it with asterisks again.</li>
+</ul>
+</li>
+<li><strong>Select Your Local Timezone &amp; DST:</strong>
+<ul>
+<li>Roll the <strong>Timezone Selector</strong> (<code>PST/PDT (UTC-8)</code>, <code>MST/MDT (UTC-7)</code>, <code>CST/CDT (UTC-6)</code>, <code>EST/EDT (UTC-5)</code>, <code>MST NoDST</code>, or <code>UTC / GMT</code>) to match your region.</li>
+<li><strong>Daylight Saving Time Checkbox (<code>[x] DST (+1h)</code>):</strong> Toggle the DST checkbox on or off. Check it during Daylight Saving Time (e.g. spring through autumn) to add +1 hour; uncheck it during Standard Time (e.g. winter) to maintain exact wall-clock time. Changes are saved automatically.</li>
+</ul>
+</li>
+<li><strong>2-Attempt Wi-Fi Auto-Connect Cap &amp; Manual Retry:</strong><br />
+Tap the <strong><code>Save &amp; Join</code></strong> button (or the checkmark key on the touch keyboard). Watch the real-time status feedback:
+<ul>
+<li><strong>2-Attempt Auto-Connect Limit:</strong> When powered on (or waking from <code>OFF</code> standby), the probe tries connecting to your saved Wi-Fi SSID at most <strong>twice</strong> (<code>Attempt 1/2</code> at boot, <code>Attempt 2/2</code> 15 seconds later). If your router is offline or out of range, auto-retry cleanly stops and disconnects the Wi-Fi radio until you manually tap <strong><code>Save &amp; Join</code></strong> on Screen 4 (no endless background retry loops).</li>
+<li><strong>Manual Reconnect:</strong> Tapping <code>Save &amp; Join</code> resets the 2-attempt counter and triggers a fresh background connection attempt.</li>
+<li><strong>Amber Button (<code>Joining...</code>):</strong> Status updates (<code>Connecting...</code> / <code>Acquiring IP...</code>) while negotiating WPA2/WPA3 and DHCP.</li>
+<li><strong>Green Button (<code>Connected!</code>):</strong> Once DHCP completes, the button turns green and displays your probe's IP address and passive signal strength:
+<ul>
+<li><strong>Landscape Mode (Right Column under <code>Connected!</code>):</strong> Displays <strong><code>IP: &lt;assigned-ip&gt;</code></strong> and <strong><code>Sig: -XXdBm | /logs</code></strong>.</li>
+<li><strong>Portrait Mode:</strong> Displays <strong><code>WiFi: IP &lt;assigned-ip&gt; (-XX dBm)</code></strong> and <strong><code>Logs: http://&lt;assigned-ip&gt;/logs</code></strong>.</li>
+</ul>
+</li>
+<li><strong>Red Button (<code>Save &amp; Join</code> with Diagnostic Reason):</strong> Shown if connection fails after 2 attempts (with automatic software radio reset between attempts—no power unplug needed). The status line identifies the exact cause: <strong><code>AP Not Found</code></strong> (missing on 2.4 GHz), <strong><code>Auth/Pwd Fail</code></strong> (wrong password or handshake rejected), <strong><code>WPA3 Not Supp.</code></strong> (router requires WPA3-only), <strong><code>DHCP Timeout</code></strong> (no IPv4 lease received), or <strong><code>Connect Failed</code></strong> (general link error). Leading/trailing spaces in the SSID field are automatically trimmed.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2>5. How to Connect to Home Assistant &amp; MicroSD Auto-Sync</h2>
+<p>The probe runs a built-in <strong>ESPHome Native API TCP Server</strong> on port <strong><code>6053</code></strong>. It connects directly to Home Assistant's core <strong>ESPHome</strong> integration with zero external brokers required.</p>
+<ol>
+<li><strong>Find the Probe's IP Address on Screen 4:</strong><br />
+Look on <strong>Screen 4 (<code>SETUP</code>)</strong> directly below the green <strong><code>Connected!</code></strong> button—in Landscape the right column displays <code>IP: &lt;assigned-ip&gt;</code> (with <code>Sig: -XXdBm | /logs</code> below it), and in Portrait the status line displays <code>WiFi: IP &lt;assigned-ip&gt; (-XX dBm)</code>. Note that IP address.</li>
+<li><strong>Add the ESPHome Integration in Home Assistant:</strong><br />
+In Home Assistant, go to <strong>Settings → Devices &amp; Services</strong>:
+<ul>
+<li><strong>If Auto-Discovered:</strong> Look for <code>sen69c_&lt;mac6&gt;</code> / <code>Air Quality Probe</code> under <em>Discovered</em> and click <strong>Configure</strong>.</li>
+<li><strong>To Add Manually by IP:</strong> Click the blue <strong>+ Add Integration</strong> button (bottom right), search for <strong>ESPHome</strong>, and enter:
+<ul>
+<li><strong>Host:</strong> Your probe's IP address (shown on Screen 4) or <code>sen69c_&lt;mac6&gt;.local</code></li>
+<li><strong>Port:</strong> <code>6053</code> (default)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>View Your Device &amp; All Entities (<code>17</code> Core, or <code>19</code> with Optional LiPo Battery):</strong><br />
+Click <strong>Submit</strong>. Home Assistant immediately handshakes with the probe (the server supports up to <strong>2 concurrent ESPHome Native API clients</strong> with persistent session isolation), synchronizes wall-clock time, registers the <strong>Air Quality Probe</strong> device card (<code>ELEGOO-ESP32-2432S028R-SEN69C</code>), and populates all <strong><code>17</code> core entities</strong> (10 environmental sensors, 1 air quality text status, 1 power mode selector, 1 display orientation selector, 1 master life-safety alerts switch, 1 screen brightness slider, and 2 sensor maintenance buttons)—plus <strong><code>2</code> optional LiPo battery entities</strong> (<code>19</code> total) whenever a 1S LiPo battery is attached.</li>
+<li><strong>Primary Real-Time Logging vs. Secondary Offline Store-and-Forward:</strong>
+<ul>
+<li><strong>Home Assistant is Primary:</strong> When the probe is connected to Wi-Fi, Home Assistant acts as the primary logging database, capturing real-time telemetry from all 10 sensors into your Home Assistant database (<code>recorder</code> / <code>history</code>) every second.</li>
+<li><strong>MicroSD is Secondary Offline Failover:</strong> The onboard MicroSD card is designed strictly as an <strong>offline failover buffer</strong>. When Wi-Fi is disconnected (and the <code>[x] SD Log</code> checkbox is enabled on Screen 4), the probe records locally to the SD card.</li>
+<li><strong>Automatic Store-and-Forward Sync:</strong> When Wi-Fi reconnects, the probe discovers Home Assistant, automatically uploads those offline CSV files via webhook (<code>POST /api/webhook/air_probe_sync</code>), and renames them to <code>.SYN</code>. See Section 7 for full configuration.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2>6. Complete 5-Screen Interface Reference</h2>
+<p>Use the 5 buttons along the bottom navigation bar to switch views at any time.</p>
+<hr />
+<h3>Screen 1: <code>1: ALL</code> — All 10 Sensors Master Overview &amp; Row Customization</h3>
+<p>Screen 1 provides your comprehensive environmental dashboard, combining a dedicated <strong>Centered Air Quality &amp; EPA PM2.5 AQI Top Banner</strong> (Row 0) with all 10 raw environmental channels below it in signature colors.</p>
+<h4>Landscape Orientation (320x240 — Enclosure 1):</h4>
+<pre><code>┌────────────────────────────────────────────────────────┐
+│ 11:25:40 PM         [ AIR: OK ]          ((•))  [🏠]  │ Top Bar (H: 26px)
+├────────────────────────────────────────────────────────┤
+│ ┌────────────────────────────────────────────────────┐ │
+│ │ ROW 0: AIR: NORMAL  •  PM2.5 AQI: 18  •  CULPRIT: -│ │ Summary Pill (H: 20px)
+│ └────────────────────────────────────────────────────┘ │
+│  CO2   : 410 ppm          │  Temp  : 22.4 C            │ 2 Columns of 5 Rows
+│  PM2.5 : 3.2 ug/m3        │  Humid : 46.5 %RH          │ (Signature Colors,
+│  HCHO  : 0.0 ppb          │  PM1.0 : 1.8 ug/m3         │  Font: Montserrat-14,
+│  VOC   : 1 idx            │  PM4.0 : 4.1 ug/m3         │  Step: 31px)
+│  NOx   : 0 idx            │  PM10  : 5.0 ug/m3         │
+├────────────┬───────────┬──┴────────┬───────────┬───────┤
+│ [ 1: ALL ] │  2: GRAPH │  3: CARDS │  4: SETUP │5:TOOLS│ Nav Tabs (H: 26px)
+└────────────┴───────────┴───────────┴───────────┴───────┘
+</code></pre>
+<h4>Portrait Orientation (240x320 — Enclosures 2 &amp; 4):</h4>
+<pre><code>┌────────────────────────────────────────┐
+│ 11:25 PM    [ AIR: OK ]    ((•))  [🏠] │ Top Bar (H: 26px)
+├────────────────────────────────────────┤
+│ ┌────────────────────────────────────┐ │
+│ │  ROW 0: AIR: NORMAL • PM2.5 AQI: 18│ │ Summary Pill (H: 22px)
+│ └────────────────────────────────────┘ │
+│    CO2      : 410 ppm                  │
+│    PM2.5    : 3.2 ug/m3                │ 1 Column of 10 Rows
+│    HCHO     : 0.0 ppb                  │ (Signature Colors,
+│    VOC      : 1 idx                    │  Font: Montserrat-14,
+│    NOx      : 0 idx                    │  Step: 24px)
+│    Temp     : 22.4 C                   │
+│    Humidity : 46.5 %RH                 │
+│    PM1.0    : 1.8 ug/m3                │
+│    PM4.0    : 4.1 ug/m3                │
+│    PM10     : 5.0 ug/m3                │
+├────────┬───────┬───────┬───────┬───────┤
+│ [ALL]  │ GRAPH │ CARDS │ SETUP │ TOOLS │ Nav Tabs (H: 26px)
+└────────┴───────┴───────┴───────┴───────┘
+</code></pre>
+<ul>
+<li><strong>Row 0 Centered Summary Banner (Unified Hazard State &amp; Immediate Sync):</strong>
+<ul>
+<li><strong>Warm-Up State:</strong> Displays <code>SEN69C WARMING UP...</code> in cyan (<code>#38BDF8</code>) until the first valid sensor frame arrives.</li>
+<li><strong>Normal Clean Air:</strong> Displays <code>AIR: NORMAL • PM2.5 AQI: XX • CULPRIT: NONE</code> in Landscape (or <code>AIR: NORMAL • PM2.5 AQI: XX</code> in Portrait) in crisp <strong>green</strong> matching Top Bar <code>AIR: OK</code>, while still reporting live calculated EPA PM2.5 AQI without mismatched amber colors when all channels are below Caution thresholds.</li>
+<li><strong>Caution Threat State:</strong> Displays <code>CAUTION: &lt;SENSOR&gt; (&lt;VAL&gt;) • AQI: XX • VENTILATE</code> in Landscape (or <code>CAUTION: &lt;SENSOR&gt; (&lt;VAL&gt;) • AQI: XX</code> in Portrait) in alert yellow (<code>#FEF08A</code>) with an amber border (<code>#F59E0B</code>), matching Top Bar <code>! CAUTION !</code> / <code>CAUT (Xm)</code> immediately upon switching back to Screen 1. Compact sensor names (<code>CO2</code>, <code>PM2.5</code>, <code>HCHO</code>, <code>VOC</code>, <code>NOx</code>, <code>PM1.0</code>, <code>PM4.0</code>, <code>PM10</code>) render with zero text clipping.</li>
+<li><strong>Toxic Threat State:</strong> Displays <code>TOXIC: &lt;SENSOR&gt; (&lt;VAL&gt;) • AQI: XX • EVACUATE</code> in Landscape (or <code>TOXIC: &lt;SENSOR&gt; (&lt;VAL&gt;) • AQI: XX</code> in Portrait) in warning red (<code>#FCA5A5</code>) with a crimson border (<code>#DC2626</code>), matching Top Bar <code>! TOXIC !</code> / <code>TOXIC (Xm)</code> with zero delay.</li>
+</ul>
+</li>
+<li><strong>Three-Tone Row Cards &amp; Left Accent Bars:</strong> Each row renders an alternating dark card (<code>#131E33</code> / <code>#0F172A</code>) with a <code>3 px</code> signature left color strip, crisp silver sensor label, neon signature value, and muted unit (<code>°F</code> / <code>°C</code>).</li>
+<li><strong>Tap-to-Graph Shortcut &amp; Long-Press Reorder:</strong> Single-tap any sensor row to jump directly to <strong>Screen 2 (<code>GRAPH</code>)</strong> soloed on that metric; <strong>long-press (≥ 600 ms)</strong> to swap/reorder any sensor row (saved to NVS).</li>
+<li><strong>Dynamic Threat Highlighting:</strong> When any individual sensor enters Caution or Toxic range, its entire row card shifts to warm amber (<code>#3B2606</code>) or deep crimson (<code>#3F0D12</code>) with matching border/value contrast even when alerts are muted.</li>
+<li><strong>Signature Sensor Colors:</strong>
+<ul>
+<li><code>CO2</code>: Electric Cyan (<code>#00E5FF</code>)</li>
+<li><code>Temp</code>: Coral Red (<code>#FF5252</code>)</li>
+<li><code>PM2.5</code>: Vivid Amber (<code>#FF9100</code>)</li>
+<li><code>Humid</code>: Sky Blue (<code>#40C4FF</code>)</li>
+<li><code>HCHO</code>: Neon Magenta (<code>#FF4081</code>)</li>
+<li><code>PM1.0</code>: Bright Yellow (<code>#FFEA00</code>)</li>
+<li><code>VOC</code>: Lime Green (<code>#76FF03</code>)</li>
+<li><code>PM4.0</code>: Aqua Teal (<code>#1DE9B6</code>)</li>
+<li><code>NOx</code>: Vivid Violet (<code>#E040FB</code>)</li>
+<li><code>PM10</code>: Orange-Red (<code>#FF6E40</code>)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h3>Screen 2: <code>2: GRAPH</code> — Real-Time 10-Sensor Trend Graph &amp; Solo Filter</h3>
+<p>Plots a scrolling 120-point historical line graph of your air quality trends. In multi-trace mode, each sensor is normalized (0–1000 scale) between its minimum and maximum range so all 10 traces can be compared together.</p>
+<pre><code>┌────────────────────────────────────────────────────────┐
+│ 11:25:40 PM         [ AIR: OK ]          ((•))  [🏠]  │
+├────────────────────────────────────────────────────────┤
+│ ┌────────────────────────────────────────────────────┐ │
+│ │  ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ │ │
+│ │   [Normalized 120-Point Multi-Trace Scrolling Line]│ │
+│ │  _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ │ │
+│ └────────────────────────────────────────────────────┘ │
+│ [ Trace: [ALL 10 SENSORS] (Tap to Solo)              ] │
+├────────────┬─────────────┬─────────────┬───────────────┤
+│   1: ALL   │ [ 2: GRAPH] │   3: CARDS  │   4: SETUP    │
+└────────────┴─────────────┴─────────────┴───────────────┘
+</code></pre>
+<ul>
+<li><strong>Interactive Trace Solo Button &amp; Tap-to-Solo Navigation:</strong> Tap any sensor row on Screen 1 or any card on Screen 3 to jump directly to Screen 2 soloed on that sensor (with a color-matched chart frame, <code>4×5</code> dark gridlines, live reading + 1h range bar, and instant cyan press halo feedback on interactive buttons). Or tap the bar below the chart to cycle through all 10 sensors and back to <code>[ALL 10]</code>.</li>
+</ul>
+<hr />
+<h3>Screen 3: <code>3: CARDS</code> — Custom 6-Sensor Dashboard (Long-Press Configurable)</h3>
+<p>Displays a 3×2 grid of large, high-contrast place-cards for your 6 most important metrics. Each card is framed in the assigned sensor's signature color.</p>
+<pre><code>┌────────────────────────────────────────────────────────┐
+│ 11:25:40 PM         [ AIR: OK ]          ((•))  [🏠]  │
+├────────────────────────────────────────────────────────┤
+│ ┌──────────────┐ ┌──────────────┐ ┌──────────────────┐ │
+│ │   CO2  (ppm) │ │ PM2.5 (ug/m3)│ │   HCHO   (ppb)   │ │
+│ │     410      │ │      3.2     │ │       0.0        │ │
+│ └──────────────┘ └──────────────┘ └──────────────────┘ │
+│ ┌──────────────┐ ┌──────────────┐ ┌──────────────────┐ │
+│ │  VOC   (idx) │ │  Temp (degC) │ │   Humid  (%RH)   │ │
+│ │       1      │ │     22.4     │ │        46        │ │
+│ └──────────────┘ └──────────────┘ └──────────────────┘ │
+├────────────┬─────────────┬─────────────┬───────────────┤
+│   1: ALL   │   2: GRAPH  │ [ 3: CARDS] │   4: SETUP    │
+└────────────┴─────────────┴─────────────┴───────────────┘
+</code></pre>
+<ul>
+<li><strong>22 px Hero Typography &amp; Dynamic Alert Tinting:</strong> Cards render <code>12 px</code> metric titles, bold <code>22 px</code> hero values, and <code>12 px</code> units (<code>°F</code> / <code>°C</code>). During a Caution or Toxic alert, the affected card dynamically shifts both its fill and border to warm amber (<code>#3B2606</code> / <code>#FACC15</code>) or crimson (<code>#3F0D12</code> / <code>#EF4444</code>).</li>
+<li><strong>Tap-to-Graph &amp; Long-Press Assign:</strong> Single-tap any card to inspect its 1-hour trend on Screen 2; <strong>long-press (≥ 0.6 seconds)</strong> to assign any of the 10 sensors to that slot (saved to NVS flash across reboots).</li>
+</ul>
+<hr />
+<h3>Screen 4: <code>4: SETUP</code> — Network, Password Reveal, Alerts Toggle, SD FIFO Log &amp; Power</h3>
+<p>Your on-device control center for Wi-Fi credentials, password verification, local timezone selection, Daylight Saving Time adjustment, Master Alerts toggle, MicroSD offline logging, 3-state power modes, and display backlight brightness.</p>
+<pre><code>┌────────────────────────────────────────────────────────┐
+│ 11:25:40 PM         [ AIR: OK ]          ((•))  [🏠]  │
+├────────────────────────────────────────────────────────┤
+│ [ Your_WiFi_SSID            ]  [     Connected!      ] │
+│ [ •••••••••••••••• ] [ Show ]  IP: 192.168.1.50      │
+│                                Sig: -58dBm | /logs     │
+│ [ PST/PDT (UTC-8) ]  [x]DST   [x]Alerts   [x]SD Log    │
+│ [     ON     ]   [  DISP OFF + HASS  ]   [    OFF    ] │
+│ Brightness: 80%                           [  Temp   ]  │
+│ [================================O------] [   °F    ]  │
+├───────────┬───────────┬───────────┬───────────┬────────┤
+│  1: ALL   │  2: GRAPH │  3: CARDS │[ 4: SETUP ]  5: TOOLS│
+└───────────┴───────────┴───────────┴───────────┴────────┘
+</code></pre>
+<ul>
+<li><strong>Rows 1–2 — 2-Column Network Split (Zero Touch/Visual Interference in Landscape):</strong>
+<ul>
+<li><strong>Left Column (Credentials):</strong>
+<ul>
+<li><strong><code>Wi-Fi SSID</code> Box (Top Left):</strong> Tap to open the touch keyboard and enter your 2.4 GHz network name.</li>
+<li><strong><code>Password</code> Box &amp; <code>[ Show ]</code> / <code>[ Hide ]</code> Button (Below SSID):</strong> Separated cleanly underneath the SSID box; tap <code>[ Show ]</code> to reveal plaintext password or <code>[ Hide ]</code> to mask with asterisks.</li>
+</ul>
+</li>
+<li><strong>Right Column (Action &amp; Live Status):</strong>
+<ul>
+<li><strong><code>[ Save &amp; Join ]</code> / <code>[ Connected! ]</code> Button (Top Right):</strong> Separated horizontally from the Password box to prevent accidental taps; triggers a non-blocking single-shot Wi-Fi connection.</li>
+<li><strong>Live IP Address (<code>IP: &lt;probe-ip&gt;</code>):</strong> Positioned directly below the action button (never adjacent to the SSID box).</li>
+<li><strong>Passive Signal &amp; Web Portal Line (<code>Sig: -XXdBm | /logs</code>):</strong> Displays live passive Wi-Fi beacon RSSI (or <code>SD: Port 80 (/logs)</code> / <code>SD: Ready (Offline)</code> when disconnected) on a clipped single line. The built-in local web portal serves both <strong><code>http://&lt;probe-ip&gt;/logs</code></strong> (MicroSD CSV log downloads) and <strong><code>http://&lt;probe-ip&gt;/update</code></strong> (Wireless OTA Firmware Updater). <em>(In Portrait mode, the controls stack cleanly row-by-row with <code>WiFi: IP &lt;ip&gt; (-XX dBm)</code> and <code>Logs: http://&lt;ip&gt;/logs</code>.)</em></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Row 3 (Timezone, DST, Life-Safety Alerts &amp; Offline SD Checkboxes):</strong>
+<ul>
+<li><strong>Timezone Roller:</strong> Select your home timezone region (<code>PST/PDT</code>, <code>MST/MDT</code>, <code>CST/CDT</code>, <code>EST/EDT</code>, <code>MST NoDST</code>, or <code>UTC/GMT</code>).</li>
+<li><strong><code>[x] DST (+1h)</code> Checkbox:</strong> Check when Daylight Saving Time is active (+1h offset); uncheck for Standard Time (e.g. winter). Saves immediately.</li>
+<li><strong><code>[x] Alerts</code> Checkbox:</strong> Toggle on/off master life-safety alerts. Unchecking immediately silences active alarms, hides any open alert popup, restores slate backgrounds, and sets the top badge to <code>ALERTS OFF</code> while keeping live sensor readouts running (synced cleanly both on-screen and from Home Assistant).</li>
+<li><strong><code>Unit: °F</code> / <code>Temp °F</code> (<code>°F / °C</code>) Toggle Button:</strong> Located on Screen 4 (<code>Unit: °F</code> beside <code>SD Log</code> in Portrait; <code>Temp °F</code>/<code>°C</code> beside the Brightness slider in Landscape). Tap anytime to switch between Fahrenheit (<code>°F</code>) and Celsius (<code>°C</code>) instantaneously across all screens and save to NVS flash without rebooting.</li>
+<li><strong><code>[x] SD Log</code> Checkbox:</strong> Arms automatic offline telemetry logging to the onboard MicroSD card whenever Wi-Fi is disconnected.
+<blockquote>
+<p>[!IMPORTANT]
+<strong>How SD Logging Works:</strong></p>
+<ul>
+<li><strong>Online with Wi-Fi (Primary):</strong> Home Assistant is your primary real-time logging engine. While connected to Wi-Fi, the probe <strong>intentionally suspends MicroSD writes</strong> to eliminate flash memory wear and prevent SPI bus contention with the primary Sensirion SEN69C laser sensor (<code>GPIO 18</code>).</li>
+<li><strong>Offline / No Wi-Fi (Secondary Failover):</strong> When Wi-Fi is disconnected (or out of range) <strong>AND</strong> this <code>[x] SD Log</code> checkbox is checked, the probe actively logs all 10 environmental metrics to <code>/SD:/LOGS/LOG_xxxx.CSV</code> every 10 seconds.</li>
+<li>Checking this box while sitting at your desk connected to Wi-Fi will <em>not</em> produce immediate SD card writes—this is normal, intentional failover behavior.</li>
+</ul>
+</blockquote>
+</li>
+</ul>
+</li>
+<li><strong>Row 4 (3-State Power Mode Buttons &amp; Bidirectional HASS Control):</strong>
+<ul>
+<li><strong><code>ON</code>:</strong> LCD display on, SEN69C actively sampling every 5s, and Home Assistant streaming active.</li>
+<li><strong><code>DISP OFF + HASS</code> (Bedroom / Zero-Heat Mode):</strong> Turns off the LCD backlight (0% PWM) to eliminate screen light at night and eliminate display heat for maximum temperature accuracy, while keeping Wi-Fi and Home Assistant reporting 100% active. <em>Local touchscreen taps give a 15-second peek; selecting <code>Display OFF + HASS</code> remotely from Home Assistant blanks the display immediately.</em></li>
+<li><strong><code>OFF</code> (Standby):</strong> Turns off the screen, stops the SEN69C fan/laser, confirms <code>Power OFF (Standby)</code> state to Home Assistant before disconnecting, and puts networking into standby. Tap the screen to wake back to <code>ON</code> mode (automatically syncing Screen 4 buttons).</li>
+</ul>
+</li>
+<li><strong>Row 5 (Brightness Slider &amp; <code>°F / °C</code> Temperature Unit Toggle):</strong>
+<ul>
+<li><strong>Brightness Title &amp; Slider:</strong> Displays real-time brightness percentage (<code>Brightness: 80%</code>) and adjusts LCD backlight PWM from <code>5%</code> to <code>100%</code>, saving permanently to NVS flash upon release. Fully synchronized bidirectionally with Home Assistant's <strong><code>Screen Brightness</code></strong> slider (<code>number.air_quality_probe_display_brightness</code>).</li>
+<li><strong>Temperature Unit Button (<code>Temp °F</code> / <code>Temp °C</code>):</strong> Switches live temperature units across all screens immediately without rebooting. <em>(Display rotation controls now live cleanly on Screen 5 <code>TOOLS</code>.)</em></li>
+</ul>
+</li>
+</ul>
+<hr />
+<h3>Screen 5: <code>TOOLS</code> — SEN69C Maintenance, 3-Way Rotation, Alerts+Wake Timing, LiPo Status &amp; USB SD Export</h3>
+<p>Dedicated screen for hardware maintenance commands, direct 3-way orientation buttons (<code>Rotate Left</code> / <code>Vertical</code> / <code>Rotate Right</code>), optional LiPo battery voltage readout, synced <strong>Alerts + Wake Display</strong> toggle, configurable <strong>Alarm ON / Alarm OFF</strong> repeat timing dropdowns, and direct USB MicroSD log offloading:</p>
+<pre><code>┌────────────────────────────────────────────────────────┐
+│ 11:25:40 PM         [ AIR: OK ]          [▓]  ((•)) [🏠] │
+├────────────────────────────────────────────────────────┤
+│ SEN69C Maintenance &amp; Display Rotation                  │
+│ [ Fan Self-Clean (10s) ]   [ SHT4x Heater Pulse ]      │
+│ Display Rotation (Save &amp; Reboot):                      │
+│ [  Rotate Left  ]   [   Vertical   ]   [  Rotate Right ]│
+│            LiPo Battery: 82% (3.98 V)                  │  &lt;-- Hidden if no battery
+│ [              Alerts + Wake Disp: ON               ]  │  &lt;-- Synced w/ Setup &amp; HASS
+│ ON:  [ 5 min   v ]         OFF: [ 5 min   v ]          │  &lt;-- 1m, 5m, 10m, 15m, 30m, 1h
+│ [              Export SD Logs to USB               ]   │
+├───────────┬───────────┬───────────┬───────────┬────────┤
+│    ALL    │   GRAPH   │   CARDS   │   SETUP   │ [TOOLS]│
+└───────────┴───────────┴───────────┴───────────┴────────┘
+</code></pre>
+<ul>
+<li><strong><code>Fan Self-Clean (10s)</code> Button:</strong>
+<ul>
+<li>Sends I²C command <code>0x5607</code> directly to the Sensirion SEN69C to spin the internal particle-sampling fan at maximum RPM for 10 seconds to blow out accumulated dust.</li>
+</ul>
+</li>
+<li><strong><code>SHT4x Heater Pulse</code> Button:</strong>
+<ul>
+<li>Pauses continuous measurement (<code>0x0104</code>), activates the internal SHT4x 200 mW anti-creep heater pulse (<code>0x6765</code>) over I²C to bake off high-humidity polymer creep, and automatically resumes continuous measurement (<code>0x0021</code>) once finished.</li>
+</ul>
+</li>
+<li><strong>Visual Feedback During Maintenance:</strong> The screen flashes red during execution and displays a centered <strong><code>COMPLETE</code></strong> modal pop-up for 5 seconds when finished.</li>
+<li><strong>Display Rotation (<code>Rotate Left</code> | <code>Vertical</code> | <code>Rotate Right</code>):</strong>
+<ul>
+<li>Active mode is highlighted green; tapping either other stance saves to NVS and performs a 1-second warm reboot.</li>
+</ul>
+</li>
+<li><strong>Optional LiPo Battery Readout (<code>LiPo Battery: XX% (X.XX V)</code>):</strong>
+<ul>
+<li>Displayed automatically <strong>only</strong> when a physical 1S LiPo cell is detected on <code>JP2</code>/<code>GPIO 34</code>. Completely hidden when USB-powered without a battery.</li>
+</ul>
+</li>
+<li><strong><code>[ Alerts + Wake Disp: ON / OFF ]</code> Button (Synced with Setup &amp; Home Assistant):</strong>
+<ul>
+<li>Placed directly beneath the LiPo Battery readout. Toggling this button immediately synchronizes with the <code>[x] Alerts</code> checkbox on Screen 4 (<code>SETUP</code>) and <code>switch.air_quality_probe_probe_alerts_enabled</code> in Home Assistant.</li>
+<li>When <strong>ON</strong>, active caution/toxic alarms automatically wake the display out of <code>DISP OFF</code> mode and return it to sleep once the alarm pauses or clears.</li>
+</ul>
+</li>
+<li><strong><code>Alarm ON</code> &amp; <code>Alarm OFF</code> Dropdowns (<code>1 min</code>, <code>5 min</code>, <code>10 min</code>, <code>15 min</code>, <code>30 min</code>, <code>1 hr</code>):</strong>
+<ul>
+<li><strong><code>Alarm ON</code>:</strong> Sets how long an alarm stays actively flashing / display awake per burst.</li>
+<li><strong><code>Alarm OFF</code>:</strong> Sets how long the alarm holds silent (after timing out or after tapping to silence) before automatically repeating until the air hazard clears. Saved permanently to NVS flash.</li>
+</ul>
+</li>
+<li><strong><code>[ Export SD Logs to USB ]</code> Green Button:</strong>
+<ul>
+<li>Triggers asynchronous background streaming of all offline CSV telemetry logs stored on the MicroSD card across the USB-C cable to your connected PC without removing the card—keeping the touchscreen responsive throughout the transfer. See Section 7 for full details.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>7. MicroSD Offline Logging &amp; 3-Way Offload Methods</h2>
+<p>The probe features complete store-and-forward environmental telemetry logging to an onboard MicroSD card.</p>
+<h3>Primary Real-Time Recording vs. Secondary Offline Failover</h3>
+<p>To maximize sensor accuracy, protect MicroSD flash memory from premature write fatigue, and guarantee zero bus latency for the primary Sensirion SEN69C laser sensor (<code>GPIO 18</code>), the probe operates a <strong>two-tier logging hierarchy</strong>:</p>
+<ol>
+<li><strong>Tier 1: Home Assistant Primary (Online Mode)</strong>
+<ul>
+<li><strong>Trigger:</strong> Active Wi-Fi and Home Assistant connection (green Wi-Fi signal icon and green Home Assistant house icon).</li>
+<li><strong>How it records:</strong> The probe streams all 10 environmental metrics in real-time over the network via ESPHome Native API (<code>TCP port 6053</code>) every second directly to Home Assistant. Home Assistant automatically records historical states and graphs in its database.</li>
+<li><strong>MicroSD Behavior:</strong> MicroSD card writing is <strong>deliberately suspended</strong> while Wi-Fi is connected.</li>
+</ul>
+</li>
+<li><strong>Tier 2: MicroSD Offline Failover Buffer (Offline Mode)</strong>
+<ul>
+<li><strong>Trigger:</strong> Wi-Fi is disconnected (or out of range) <strong>AND</strong> the <code>[x] SD Log</code> checkbox is enabled on Screen 4.</li>
+<li><strong>Cadence &amp; Format:</strong> The probe logs a new line every <strong>10 seconds</strong> to <code>/SD:/LOGS/LOG_xxxx.CSV</code> with synchronized UTC timestamps.</li>
+<li><strong>Capacity &amp; Rollover:</strong> Each file holds up to <strong>1,000 rows</strong> (~2 hours and 46 minutes of continuous offline data). A new file (<code>LOG_0002.CSV</code>, <code>LOG_0003.CSV</code>) is only created when the current file fills 1,000 rows or after an existing file is synced to Home Assistant.</li>
+<li><strong>First-In-First-Out (FIFO) Overwrite:</strong> If remaining free space on the card drops below 20 MB, the logger automatically deletes the oldest CSV file to prevent disk exhaustion.</li>
+</ul>
+</li>
+<li><strong>Tier 3: Automatic Reconnect &amp; Store-and-Forward Sync</strong>
+<ul>
+<li><strong>Trigger:</strong> Wi-Fi and Home Assistant connection are restored.</li>
+<li><strong>How it syncs:</strong> The probe automatically scans <code>/SD:/LOGS</code> for any un-synced <code>.CSV</code> files, uploads them to Home Assistant via webhook (<code>POST /api/webhook/air_probe_sync</code>), and renames each file from <code>.CSV</code> to <strong><code>.SYN</code></strong> upon receiving HTTP <code>200 OK</code>.</li>
+<li><strong>Understanding <code>.SYN</code> Files:</strong> Any file ending in <code>.SYN</code> indicates offline telemetry that has already been safely uploaded to Home Assistant.</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>Why do I only see a few files when running <code>OFFLOAD_SD_LOGS.bat</code>?</strong><br />
+If your probe has been sitting at your desk connected to Wi-Fi, it has not generated new offline SD files because Home Assistant was already capturing all data online. You will only see past offline recordings or files already marked <code>.SYN</code>. To test offline logging, disconnect from Wi-Fi for 5 minutes with <code>[x] SD Log</code> checked, then offload!</p>
+</blockquote>
+<h3>Choosing the Right Log Offload Method</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Offload Method</th>
+<th style="text-align:left">When to Use</th>
+<th style="text-align:left">Connection Needed</th>
+<th style="text-align:left">How It Works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Method 1: Automatic HASS Sync</strong></td>
+<td style="text-align:left"><strong>Default / Smart Home</strong></td>
+<td style="text-align:left">Wi-Fi connected to Home Assistant</td>
+<td style="text-align:left">Probe automatically uploads CSVs to Home Assistant via webhook when Wi-Fi connects. Zero manual clicks.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Method 2: Direct Probe Web Server</strong></td>
+<td style="text-align:left"><strong>Local Browser / Quick Download</strong></td>
+<td style="text-align:left">Phone, tablet, or PC on local Wi-Fi</td>
+<td style="text-align:left">Open <code>http://&lt;probe-ip&gt;/logs</code> in your browser to view a web table and click green <strong><code>[Download CSV]</code></strong> buttons.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Method 3: Export SD to USB</strong></td>
+<td style="text-align:left"><strong>Off-Grid / Field / No Wi-Fi</strong></td>
+<td style="text-align:left">USB-C data cable to Windows PC</td>
+<td style="text-align:left">Launch <code>OFFLOAD_SD_LOGS.bat</code> on PC, tap <strong><code>Export SD to USB</code></strong> on Screen 5, and files stream directly over cable.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>Method 1: Automatic Store-and-Forward Sync to Home Assistant (Zero-Touch)</h3>
+<ul>
+<li><strong>When to Use:</strong> Ideal for everyday smart home deployments where you want all offline telemetry captured during internet/router outages to seamlessly merge into Home Assistant without any human intervention.</li>
+<li><strong>How It Works:</strong>
+<ol>
+<li>When Wi-Fi reconnects and Home Assistant connects to the probe over ESPHome Native API (TCP port 6053), the probe discovers Home Assistant's local IP address.</li>
+<li>The background sync worker scans <code>/SD:/LOGS</code> for un-synced CSV files and streams them via HTTP POST to Home Assistant:<pre><code class="language-http">POST http://&lt;homeassistant_ip&gt;:8123/api/webhook/air_probe_sync?filename=LOG_xxxx.CSV
+</code></pre>
+</li>
+<li>Upon receiving HTTP <code>200 OK</code>, the probe renames the file from <code>.CSV</code> to <code>.SYN</code> (standard 8.3 FAT extension) so it is never uploaded twice.</li>
+<li>Screen 4 displays live status: <code>&quot;SD: http://&lt;ip&gt;/logs | All Synced&quot;</code>.</li>
+</ol>
+</li>
+<li><strong>Home Assistant Automation YAML:</strong> Add this to your <code>automations.yaml</code>:<pre><code class="language-yaml">- id: 'air_probe_log_receiver'
+  alias: 'Air Quality Probe - Receive Offline SD Logs'
+  description: 'Receives and stores offline telemetry CSV uploads from the probe'
+  trigger:
+    - platform: webhook
+      webhook_id: 'air_probe_sync'
+      allowed_methods:
+        - POST
+      local_only: true
+  action:
+    - action: system_log.write
+      data:
+        message: &quot;Air Probe uploaded log file: {{ trigger.query.filename }}&quot;
+        level: info
+    - action: notify.persistent_notification
+      data:
+        title: &quot;Air Probe Log Synced&quot;
+        message: &quot;New offline telemetry log {{ trigger.query.filename }} received.&quot;
+</code></pre>
+</li>
+</ul>
+<hr />
+<h3>Method 2: Direct Probe Web Server (Browser &amp; Lovelace Iframe)</h3>
+<ul>
+<li><strong>When to Use:</strong> Use when you want to quickly download a specific CSV log directly onto your phone, iPad, or computer without opening Home Assistant or plugging in a cable.</li>
+<li><strong>How to Use:</strong>
+<ol>
+<li>Make sure your device (phone, laptop) is on the same local Wi-Fi network as the probe.</li>
+<li>Look at Screen 4 (&quot;4: SETUP&quot;) on the probe to find your live web link: <code>http://&lt;probe-ip&gt;/logs</code> (e.g. <code>http://192.168.1.50/logs</code>).</li>
+<li>Open that URL in any web browser.</li>
+<li>An interactive dark-mode dashboard displays all files, file sizes, and green <strong><code>[ Download CSV ]</code></strong> buttons. Tap any button to download the file directly.</li>
+</ol>
+</li>
+<li><strong>Home Assistant Lovelace Dashboard Card:</strong> Embed the live log offloader directly in your Home Assistant UI with a Webpage (Iframe) card:<pre><code class="language-yaml">type: iframe
+url: http://192.168.1.50/logs
+aspect_ratio: 75%
+title: Air Probe SD Logs
+</code></pre>
+</li>
+</ul>
+<hr />
+<h3>Method 3: Export SD to USB (Field / Offline Cable Offload)</h3>
+<pre><code>┌───────────────────────────┐      USB-C Cable (115200 Baud)     ┌───────────────────────────┐
+│     AIR QUALITY PROBE     │ ─────────────────────────────────&gt; │         YOUR PC           │
+│                           │                                    │                           │
+│ 1. Tap [Export SD to USB] │  === EXPORT_BEGIN ===              │ Double-click:             │
+│ 2. Reads /SD:/LOGS/       │  === START_FILE: LOG_0001.CSV ===  │ OFFLOAD_SD_LOGS.bat       │
+│ 3. Streams CSV via UART0  │  [Raw Telemetry Lines...]          │                           │
+│ 4. Completes transfer     │  === END_FILE: LOG_0001.CSV ===    │ Saves into:               │
+│                           │  === EXPORT_COMPLETE ===           │   \SD_Logs\LOG_0001.CSV   │
+└───────────────────────────┘                                    └───────────────────────────┘
+</code></pre>
+<h4>When to Use:</h4>
+<ul>
+<li><strong>Off-Grid Field Deployments:</strong> When operating the probe on a portable battery pack or in locations without Wi-Fi (e.g. workshops, new construction, garages, RVs, outdoor testing).</li>
+<li><strong>Initial Setup / No Network:</strong> When Wi-Fi is not yet configured or is temporarily down.</li>
+<li><strong>Zero Disassembly:</strong> Avoids ever having to remove the probe from its 3D enclosure or eject the delicate MicroSD card.</li>
+</ul>
+<h4>Step-by-Step Instructions:</h4>
+<ol>
+<li><strong>Connect Probe to Computer:</strong><br />
+Plug your Air Quality Probe into your Windows PC using a standard USB-C data cable.</li>
+<li><strong>Launch the Receiver Tool on PC:</strong><br />
+Open your firmware update folder (<code>email_updates\v58</code> or extracted zip) and double-click:<pre><code class="language-text">OFFLOAD_SD_LOGS.bat
+</code></pre>
+<em>(Or right-click <code>offload_logs.ps1</code> and select &quot;Run with PowerShell&quot;.)</em><br />
+The tool will automatically scan COM ports, connect to your probe at 115200 baud, and display:<pre><code class="language-text">[CONNECTED] Detected Air Quality Probe on COM6.
+Listening on COM6 at 115200 baud... (Waiting for Export button tap)
+</code></pre>
+</li>
+<li><strong>Trigger Export on Probe Screen:</strong>
+<ul>
+<li>On the probe touchscreen, tap Tab 5 (<strong><code>5: TOOLS</code></strong>) along the bottom navigation bar.</li>
+<li>Tap the green button in Row 4: <strong><code>Export SD to USB</code></strong>.</li>
+</ul>
+</li>
+<li><strong>Automatic File Capture:</strong><br />
+The probe reads <code>/SD:/LOGS</code>, transmits a start delimiter, streams the CSV content, and sends a completion handshake. The PC terminal will immediately report:<pre><code class="language-text">[*] Received EXPORT_BEGIN trigger from probe!
+[+] Downloading LOG_0001.CSV...
+[OK] Saved LOG_0001.CSV (42.5 KB)
+[SUCCESS] All files exported successfully!
+</code></pre>
+</li>
+<li><strong>Access Your CSV Files:</strong><br />
+The script automatically creates an <strong><code>SD_Logs\</code></strong> folder right inside your update directory and saves every CSV file with its original timestamp and formatting, ready to open in Microsoft Excel, Google Sheets, or Python pandas!</li>
+</ol>
+<hr />
+<h2>8. What All 10 SEN69C Sensors Mean &amp; Regulatory Safety Thresholds</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Sensor &amp; Color</th>
+<th style="text-align:left">Unit</th>
+<th style="text-align:left">What It Measures</th>
+<th style="text-align:left">Baseline (Normal)</th>
+<th style="text-align:left">Caution (Flashing Yellow)</th>
+<th style="text-align:left">Toxic / Hazard (Flashing Red)</th>
+<th style="text-align:left">Regulatory Reference Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>CO2</strong> (Carbon Dioxide)<br>Electric Cyan (<code>#00E5FF</code>)</td>
+<td style="text-align:left"><code>ppm</code></td>
+<td style="text-align:left">Exhaled breath accumulation &amp; room ventilation freshness (NDIR optical sensor).</td>
+<td style="text-align:left">400 – 999 ppm</td>
+<td style="text-align:left">≥ 1,000 ppm<br><em>(Ventilate room)</em></td>
+<td style="text-align:left">≥ 2,000 ppm<br><em>(Cognitive impairment / OSHA PEL)</em></td>
+<td style="text-align:left">ASHRAE Standard 62.1 / OSHA 29 CFR 1910.1000</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PM2.5</strong> (Fine Dust)<br>Vivid Amber (<code>#FF9100</code>)</td>
+<td style="text-align:left"><code>µg/m³</code></td>
+<td style="text-align:left">Fine inhalable particles (≤2.5 µm) from wildfire smoke, cooking, pets, and smog.</td>
+<td style="text-align:left">0.0 – 11.9 µg/m³</td>
+<td style="text-align:left">≥ 12.0 µg/m³<br><em>(Moderate)</em></td>
+<td style="text-align:left">≥ 35.5 µg/m³<br><em>(EPA Unhealthy / Hazardous)</em></td>
+<td style="text-align:left">EPA NAAQS Clean Air Act Standard</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PM10</strong> (Coarse Dust)<br>Orange-Red (<code>#FF6E40</code>)</td>
+<td style="text-align:left"><code>µg/m³</code></td>
+<td style="text-align:left">Coarse airborne particles (≤10.0 µm) such as pollen, pet dander, mold spores, and household dust.</td>
+<td style="text-align:left">0.0 – 53.9 µg/m³</td>
+<td style="text-align:left">≥ 54.0 µg/m³</td>
+<td style="text-align:left">≥ 150.0 µg/m³<br><em>(EPA 24-hr standard / OSHA nuisance)</em></td>
+<td style="text-align:left">EPA 40 CFR Part 50 / OSHA PEL</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PM1.0</strong> (Ultrafine Dust)<br>Bright Yellow (<code>#FFEA00</code>)</td>
+<td style="text-align:left"><code>µg/m³</code></td>
+<td style="text-align:left">Sub-micron particles (≤1.0 µm) from combustion, 3D printing, and vape/smoke aerosols.</td>
+<td style="text-align:left">0.0 – 9.9 µg/m³</td>
+<td style="text-align:left">≥ 10.0 µg/m³</td>
+<td style="text-align:left">≥ 25.0 µg/m³<br><em>(Deep lung penetration)</em></td>
+<td style="text-align:left">WHO Global Air Quality Guidelines</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PM4.0</strong> (Respirable Dust)<br>Aqua Teal (<code>#1DE9B6</code>)</td>
+<td style="text-align:left"><code>µg/m³</code></td>
+<td style="text-align:left">Medium respirable dust particles (≤4.0 µm) entering deep bronchial airways.</td>
+<td style="text-align:left">0.0 – 24.9 µg/m³</td>
+<td style="text-align:left">≥ 25.0 µg/m³</td>
+<td style="text-align:left">≥ 50.0 µg/m³<br><em>(Respirable dust hazard)</em></td>
+<td style="text-align:left">OSHA Respirable Fraction Guidelines</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HCHO</strong> (Formaldehyde)<br>Neon Magenta (<code>#FF4081</code>)</td>
+<td style="text-align:left"><code>ppb</code></td>
+<td style="text-align:left">Carcinogenic chemical off-gassing from adhesives, 3D printers, resins, carpets, and pressed wood.</td>
+<td style="text-align:left">0.0 – 79.9 ppb</td>
+<td style="text-align:left">≥ 80.0 ppb<br><em>(WHO 30m guideline)</em></td>
+<td style="text-align:left">≥ 100.0 ppb<br><em>(ACGIH TLV / NIOSH 15m ceiling)</em></td>
+<td style="text-align:left">WHO 30m Guideline (80 ppb) / ACGIH TLV (100 ppb) / OSHA PEL (750 ppb)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VOC</strong> (VOC Index)<br>Lime Green (<code>#76FF03</code>)</td>
+<td style="text-align:left"><code>idx</code><br>(1–500)</td>
+<td style="text-align:left">Volatile Organic Compounds from cleaning sprays, solvents, cooking odors, and paints. <strong>100 = 24h average baseline.</strong></td>
+<td style="text-align:left">1 – 149 idx</td>
+<td style="text-align:left">≥ 150 idx<br><em>(Chemical spike)</em></td>
+<td style="text-align:left">≥ 250 idx<br><em>(High chemical contamination)</em></td>
+<td style="text-align:left">German Federal Environment Agency (UBA)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>NOx</strong> (NOx Index)<br>Vivid Violet (<code>#E040FB</code>)</td>
+<td style="text-align:left"><code>idx</code><br>(1–500)</td>
+<td style="text-align:left">Nitrogen Oxides from gas stoves, ovens, candles, fireplaces, or vehicle exhaust. <strong>1 = clean air baseline.</strong></td>
+<td style="text-align:left">1 – 19 idx</td>
+<td style="text-align:left">≥ 20 idx<br><em>(Gas burner active)</em></td>
+<td style="text-align:left">≥ 50 idx<br><em>(Combustion hazard / Hood required)</em></td>
+<td style="text-align:left">EPA Ambient Air / CDC Indoor Hazard</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Temp</strong> (Temperature)<br>Coral Red (<code>#FF5252</code>)</td>
+<td style="text-align:left"><code>°C / °F</code></td>
+<td style="text-align:left">Ambient room temperature with internal thermal compensation.</td>
+<td style="text-align:left">18.0 – 26.9 °C</td>
+<td style="text-align:left">&lt; 18.0 °C or ≥ 27.0 °C</td>
+<td style="text-align:left">&lt; 10.0 °C or ≥ 35.0 °C<br><em>(95°F OSHA Heat Stress)</em></td>
+<td style="text-align:left">OSHA Heat Illness Prevention / ASHRAE 55</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Humid</strong> (Relative Humidity)<br>Sky Blue (<code>#40C4FF</code>)</td>
+<td style="text-align:left"><code>%RH</code></td>
+<td style="text-align:left">Indoor moisture level. High humidity (&gt;60%) promotes rapid mold and pathogen propagation.</td>
+<td style="text-align:left">30 – 59 %RH</td>
+<td style="text-align:left">&lt; 30 %RH or ≥ 60 %RH</td>
+<td style="text-align:left">&lt; 20 %RH or ≥ 75 %RH<br><em>(CDC mold pathogen hazard)</em></td>
+<td style="text-align:left">CDC / NIOSH Dampness &amp; Mold Standards</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>9. Complete List of Home Assistant Entities (18 Core + Optional Battery Level &amp; Voltage)</h2>
+<p>Once added to Home Assistant, your <strong>Air Quality Probe</strong> device page exposes <strong>18 core entities</strong>—plus optional <strong><code>Battery Level</code></strong> (<code>%</code>) and <strong><code>Battery Voltage</code></strong> (<code>V</code>) entities (<strong>20 total</strong>) whenever a 1S LiPo cell is physically installed:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Category</th>
+<th style="text-align:left">Home Assistant Entity ID</th>
+<th style="text-align:left">Friendly Name</th>
+<th style="text-align:left">Description / Automation Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>SEN69C Sensors (10)</strong></td>
+<td style="text-align:left"><code>sensor.air_quality_probe_carbon_dioxide</code><br><code>sensor.air_quality_probe_pm_2_5_fine_dust</code><br><code>sensor.air_quality_probe_formaldehyde</code><br><code>sensor.air_quality_probe_voc_index</code><br><code>sensor.air_quality_probe_nox_index</code><br><code>sensor.air_quality_probe_temperature</code><br><code>sensor.air_quality_probe_relative_humidity</code><br><code>sensor.air_quality_probe_pm_1_0_ultrafine</code><br><code>sensor.air_quality_probe_pm_4_0_respirable</code><br><code>sensor.air_quality_probe_pm_10_0_coarse</code></td>
+<td style="text-align:left">Carbon Dioxide<br>PM &lt;2.5 Fine Dust<br>Formaldehyde<br>VOC Index<br>NOx Index<br>Temperature<br>Relative Humidity<br>PM &lt;1.0 Ultrafine<br>PM &lt;4.0 Respirable<br>PM &lt;10.0 Coarse</td>
+<td style="text-align:left">Live telemetry updated every 5 seconds with full Home Assistant long-term statistics (<code>state_class: measurement</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Overall Status (1)</strong></td>
+<td style="text-align:left"><code>sensor.air_quality_probe_air_quality_status</code></td>
+<td style="text-align:left">Air Quality Status</td>
+<td style="text-align:left">Text summary (<code>GOOD</code>, <code>MODERATE</code>, <code>POOR - VENTILATE</code>, <code>HAZARDOUS</code>) for dashboard badges or TTS voice announcements.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Optional LiPo Battery (2)</strong></td>
+<td style="text-align:left"><code>sensor.air_quality_probe_battery_level</code><br><code>sensor.air_quality_probe_battery_voltage</code> <em>(Only when LiPo installed)</em></td>
+<td style="text-align:left">Battery Level<br>Battery Voltage</td>
+<td style="text-align:left">Battery percentage (<code>0–100%</code>, <code>device_class: battery</code>) and cell voltage (<code>V</code>, 2 decimals, <code>device_class: voltage</code>). Automatically omitted from Home Assistant discovery if running on USB power without a battery.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Power Mode Control (1)</strong></td>
+<td style="text-align:left"><code>select.air_quality_probe_probe_power_mode</code></td>
+<td style="text-align:left">Probe Power Mode</td>
+<td style="text-align:left">Bi-directional dropdown (<code>Power ON</code>, <code>Display OFF + HASS</code>, <code>Power OFF (Standby)</code>). Remotely switch modes from Home Assistant with immediate display blanking and clean standby ACK.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Display Orientation Control (1)</strong></td>
+<td style="text-align:left"><code>select.air_quality_probe_display_orientation</code></td>
+<td style="text-align:left">Display Orientation</td>
+<td style="text-align:left">Bi-directional dropdown (<code>Vertical (Portrait)</code>, <code>Landscape Right</code>, <code>Landscape Left</code>). Remotely switch between all 3 Enclosure 7 orientations with automatic 1-second reboot!</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Screen Brightness Slider (1)</strong></td>
+<td style="text-align:left"><code>number.air_quality_probe_display_brightness</code></td>
+<td style="text-align:left">Screen Brightness</td>
+<td style="text-align:left">Bidirectional slider (<code>5%</code>–<code>100%</code>, step <code>1%</code>). Synchronized in real time with the Screen 4 brightness slider, backlight PWM, and NVS flash.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Master Alerts Toggle (1)</strong></td>
+<td style="text-align:left"><code>switch.air_quality_probe_probe_alerts_enabled</code></td>
+<td style="text-align:left">Probe Life-Safety Alerts</td>
+<td style="text-align:left">Remotely enable or mute OSHA/EPA warning sirens and screen flashes from Home Assistant (bidirectional sync with Screen 4 &amp; Screen 5).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Sensor Maintenance (2)</strong></td>
+<td style="text-align:left"><code>button.air_quality_probe_sen69c_fan_self_clean_10s</code><br><code>button.air_quality_probe_sen69c_sht4x_anti_creep_heater_pulse</code></td>
+<td style="text-align:left">SEN69C Fan Self-Clean (10s)<br>SEN69C SHT4x Anti-Creep Heater Pulse</td>
+<td style="text-align:left">Press in Home Assistant (or directly on Screen 5) to trigger a 10-second high-RPM fan dust blowout or pulse the internal SHT4x humidity sensor heater.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Firmware Update (1)</strong></td>
+<td style="text-align:left"><code>update.air_quality_probe_firmware</code> <em>(object ID: <code>air_probe_firmware</code>)</em></td>
+<td style="text-align:left">Firmware Update</td>
+<td style="text-align:left">Native ESPHome API v1.10 Update entity showing installed/latest firmware version, live OTA progress %, and remote Check/Install triggers (pairs with the optional midnight 12:00 AM Yes/No Home Assistant package).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>10. Device Placement, Optional 1S LiPo Battery &amp; Maintenance</h2>
+<ul>
+<li>
+<p><strong>Optional 1S LiPo Battery Support (<code>JP2</code> / <code>GPIO 34</code> Protection):</strong></p>
+<ul>
+<li>On <strong>E32R28T / Enclosure 7</strong> units with a <code>3.7 V</code> 1S LiPo cell installed in <code>JP2</code> (charged via the onboard <code>TP4054</code> IC when USB-C is plugged in), the probe automatically detects the battery via an anti-aliased <strong><code>333 Hz</code> (<code>3 ms</code>)</strong> multi-feature <code>GPIO 34</code> (<code>ADC1_CH6</code>) waveform classifier (<code>128</code> samples = <code>384 ms</code> window with <code>0.970×</code> divider trim: real LiPo cells clamp <code>p95–p5 &lt;= 13 mV</code>, <code>MAD &lt;= 4.1 mV</code>, and step-delta <code>&lt;= 4.1 mV</code>, whereas an open-circuit <code>TP4054</code> <code>~24 ms</code> sawtooth swings <code>p95–p5 &gt;= 62 mV</code>, <code>MAD &gt;= 16.8 mV</code>, and step-delta <code>&gt;= 15.2 mV</code>).</li>
+<li><strong>When Battery Is Installed:</strong> Displays the 5-level battery icon beside Wi-Fi, shows live <code>LiPo Battery: XX% (X.XX V)</code> on Screen 5 (<code>TOOLS</code>), exposes both <strong><code>Battery Level</code> (<code>%</code>)</strong> and <strong><code>Battery Voltage</code> (<code>V</code>)</strong> in Home Assistant, and activates 2-stage low-battery cell protection:
+<ul>
+<li><strong>Stage 1 Low Battery (<code>&lt;= 3.50 V</code>, clears <code>&gt;= 3.62 V</code>):</strong> Triggers a dismissible <strong><code>! LOW BATTERY !</code></strong> warning popup (<code>Plug in USB-C to recharge</code>), sets the status badge to <code>LOW BAT</code>, and caps active screen brightness at <code>&lt;= 25%</code>.</li>
+<li><strong>Stage 2 Critical Battery (<code>&lt;= 3.30 V</code> sustained <code>10 s</code>):</strong> Displays <strong><code>! CRITICAL BATTERY !</code></strong> for <code>3 s</code>, blanks the LCD (<code>0%</code>), powers down the SEN69C sensor, and enters ESP32 deep sleep (<code>30 s</code> timer wakeup). On wake, if voltage remains <code>&lt; 3.55 V</code> without a USB-C charger, it immediately returns to deep sleep to protect the cell against over-discharge.</li>
+</ul>
+</li>
+<li><strong>When No Battery Is Connected (or Hot-Removed):</strong> All battery icons, Screen 5 readouts, and low-battery warnings/protections remain completely hidden and inactive. If unplugged live while Home Assistant is connected, the probe marks <code>Battery Level</code> / <code>Battery Voltage</code> missing (<code>unavailable</code>) and briefly cycles the ESPHome Native API connection so Home Assistant re-runs discovery cleanly with zero power cycle.</li>
+</ul>
+</li>
+<li>
+<p><strong>Vertical Chimney Airflow:</strong> Stand the unit upright on its base. The enclosure features a dual-chamber thermal chimney that pulls room air through lower front intake slots and expels air out the top rear exhaust, keeping sensor chambers isolated from internal electronics heat.</p>
+</li>
+<li>
+<p><strong>Breathing Height Placement:</strong> Place the probe 1.0 m to 1.5 m (3 to 5 ft) above floor level (seated or sleeping breathing height), away from direct sunlight, heating radiators, humidifier mists, or drafts.</p>
+</li>
+<li>
+<p><strong>Monthly Fan Self-Clean:</strong> Every 30 to 60 days, tap <strong><code>SEN69C Fan Self-Clean (10s)</code></strong> on <strong>Screen 5 (<code>5: TOOLS</code>)</strong> (or press the button in Home Assistant) to run the Sensirion high-RPM dust blow-out cycle. The screen will flash red during the 10-second clean and display a <strong><code>COMPLETE</code></strong> pop-up for 5 seconds when finished.</p>
+</li>
+<li>
+<p><strong>SHT4x Anti-Creep Heater:</strong> In continuously damp environments (&gt;75% RH), tap <strong><code>SEN69C SHT4x Anti-Creep Heater Pulse</code></strong> on <strong>Screen 5 (<code>5: TOOLS</code>)</strong> (or trigger from Home Assistant) to burn off accumulated polymer moisture creep. The screen flashes red during the pulse/settle cycle and shows <strong><code>COMPLETE</code></strong> for 5 seconds upon completion.</p>
+</li>
+</ul>
+<hr />
+<h2>11. Wireless Firmware Updates (OTA) — Web Portal &amp; Home Assistant Auto-Check</h2>
+<p>Starting with <strong>Firmware <code>v58</code> (<code>v058</code>)</strong>, your Air Quality Monitoring Probe supports safe, signed <strong>Over-the-Air (OTA)</strong> wireless updates—both <strong>with Home Assistant</strong> and <strong>completely standalone without Home Assistant</strong>.</p>
+<h3>One-Time USB Bootstrap (<code>v58</code>)</h3>
+<p>If your probe is currently running <strong><code>v57</code> or older</strong>, you need <strong>one final USB flash</strong> using <strong><code>FLASH_AIR_PROBE_v58.bat</code></strong> from the extracted <code>v58.zip</code> bundle:</p>
+<ul>
+<li>This one-time flash installs the <strong>MCUboot dual-slot bootloader</strong> (<code>0x1000</code>) alongside the signed <code>v58</code> firmware (<code>0x20000</code>).</li>
+<li>All of your saved <strong>Wi-Fi credentials, timezone, DST, brightness, orientation, and Home Assistant settings</strong> stored in NVS flash (<code>0x250000</code>) are <strong>preserved untouched</strong>.</li>
+<li>Every firmware update from <strong><code>v59</code> onward</strong> is <strong>100% wireless</strong> — no USB cable or PC flasher required!</li>
+</ul>
+<hr />
+<h3>Method 1: Standalone Web Portal (<code>/update</code>, No Home Assistant Required)</h3>
+<p>Use this method if you do <strong>not</strong> run Home Assistant, or whenever you want to update a single probe directly from your phone, tablet, or computer:</p>
+<ol>
+<li>Connect your phone or PC to the <strong>same local Wi-Fi network</strong> as your probe.</li>
+<li>Find your probe's IP address on <strong>Screen 4 (<code>4: SETUP</code>)</strong> (for example, <code>192.168.1.50</code>).</li>
+<li>Open a web browser and go to:<pre><code class="language-text">http://&lt;probe-ip&gt;/update
+</code></pre>
+<em>(You can also click the purple <strong><code>Firmware Update (v059)</code></strong> button at the top of <code>http://&lt;probe-ip&gt;/logs</code>, or <strong><code>OTA Update</code></strong> inside the tablet dashboard at <code>http://&lt;probe-ip&gt;/</code>.)</em></li>
+<li><strong>Online Update (from GitHub):</strong> The page automatically checks GitHub for a newer official signed release (or click <strong><code>Check for Update</code></strong> anytime). When a new version is found, tap <strong><code>Download &amp; Install vXX</code></strong>. Your browser downloads the signed firmware from GitHub and streams it over local Wi-Fi to the probe with a live progress bar (keeping heavy TLS off the ESP32).</li>
+<li><strong>Manual Offline Upload (<code>.bin</code>):</strong> If your network has no internet access, pick any downloaded signed OTA binary (<code>air_probe_v0XX_ota.bin</code> or <code>air_probe_v0XX.bin</code>) under <strong><code>2. Manual Offline Upload (.bin)</code></strong> and tap <strong><code>Upload &amp; Flash</code></strong>.</li>
+<li>When the progress bar reaches <code>100%</code>, the probe automatically verifies the image, reboots (~15 seconds), and reloads the page on the new version.</li>
+</ol>
+<hr />
+<h3>Method 2: Home Assistant Midnight (12:00 AM) Auto-Check with Yes / No Prompt</h3>
+<p>Home Assistant users can add automatic nightly <strong>12:00 AM</strong> update checks with an interactive <strong>Yes / No</strong> mobile app notification:</p>
+<ol>
+<li>Copy <strong><code>home_assistant/air_probe_ota_package.yaml</code></strong> from the GitHub repository into your Home Assistant server at <code>/config/packages/air_probe_ota_package.yaml</code>.</li>
+<li>Make sure <code>configuration.yaml</code> loads packages:<pre><code class="language-yaml">homeassistant:
+  packages: !include_dir_named packages
+</code></pre>
+</li>
+<li>Inside <code>air_probe_ota_package.yaml</code>, replace:
+<ul>
+<li><code>notify.notify</code> with your preferred phone notification service (e.g., <code>notify.mobile_app_your_phone</code>).</li>
+<li><code>update.air_probe_firmware</code> under <code>probes:</code> (and <code>probe_map:</code>) with your probe's actual <code>update.*</code> and <code>sensor.*_air_quality_status</code> entity IDs from <strong>Settings → Devices &amp; Services → ESPHome</strong>.</li>
+</ul>
+</li>
+<li>Confirm <code>curl</code> and <code>jq</code> are available (pre-installed in Home Assistant OS), then restart Home Assistant or reload packages/automations.</li>
+<li><strong>How the nightly check works:</strong>
+<ul>
+<li>Every night at <strong>12:00 AM (<code>00:00:00</code>)</strong>, Home Assistant fetches <code>ota/manifest.json</code> from GitHub.</li>
+<li>If a newer firmware exists (and you haven't skipped that version), you receive an actionable notification: <em><strong>&quot;New update vXX is ready — Download and install?&quot;</strong></em> with <strong><code>Yes — Download &amp; Install</code></strong> and <strong><code>No — Skip vXX</code></strong> buttons.</li>
+<li><strong>Tap YES:</strong> Home Assistant downloads the signed <code>.bin</code> to <code>/config/www/air_probe_ota/</code>, verifies its <strong>SHA-256</strong> checksum, automatically <strong>defers</strong> any probe currently experiencing an active Caution/Toxic air-quality alert, and instructs each eligible probe to pull and install the update over your local LAN.</li>
+<li><strong>Tap NO:</strong> Home Assistant saves that version tag in <code>input_text.air_probe_ota_skipped_version</code> (persisted across Home Assistant restarts) and stays completely quiet until the <strong>next</strong> new firmware release arrives!</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3>On-Screen Progress &amp; Built-In Safety Protections</h3>
+<ul>
+<li><strong>Live Touchscreen Progress Modal:</strong> While flashing, the screen displays a centered <strong><code>FIRMWARE UPDATE</code></strong> popup showing live percentage progress (<code>Updating: XX%</code>) and <strong><code>Do not unplug power</code></strong>. <code>SEN69C</code> environmental sensing continues uninterrupted in the background.</li>
+<li><strong>ECDSA-P256 Signature &amp; SHA-256 Verification:</strong> Every OTA binary is cryptographically signed with <strong>ECDSA-P256</strong> and checked by MCUboot on boot, plus verified against its <strong>SHA-256</strong> checksum before swapping. Unsigned, corrupted, or wrong-checksum files are rejected safely with zero effect on your running firmware.</li>
+<li><strong>Low-Battery Safety Gate:</strong> When running on an optional 1S LiPo battery below <strong><code>30%</code></strong> (and <code>&lt; 3.70 V</code>), OTA installation is blocked until USB-C power is connected so a battery cannot die mid-write.</li>
+<li><strong>Unbrickable Automatic Rollback:</strong> New OTA firmware boots in MCUboot <strong>test-swap mode</strong> and only marks itself permanent after running cleanly for <strong>15 seconds</strong> inside <code>main()</code>. If power drops or a crash occurs before confirmation, MCUboot <strong>automatically rolls back</strong> to your previous working firmware on the next reboot.</li>
+</ul>
+<hr />
+<h2>12. Built-In Multi-Probe Tablet &amp; Browser Dashboard (<code>http://&lt;probe-ip&gt;/</code>, No Home Assistant Required)</h2>
+<p>Starting in <strong><code>v59</code> (<code>v059</code>)</strong>, every probe hosts a full, dark-mode, <strong>zero-dependency web dashboard</strong> directly inside its ESP32 flash memory. You can monitor <strong>one probe</strong> or <strong>every probe on your Wi-Fi</strong> from any Android tablet, iPad, phone, or PC browser — <strong>no app store download, no cloud account, and no Home Assistant server required.</strong></p>
+<h3>Opening the Dashboard &amp; Installing as a Tablet App (PWA)</h3>
+<ol>
+<li>Connect your Android tablet, phone, or computer to the <strong>same local Wi-Fi network</strong> as your probe.</li>
+<li>Find your probe's IP address on <strong>Screen 4 (<code>4: SETUP</code>)</strong> (for example, <code>192.168.1.50</code>).</li>
+<li>Open Chrome (or any modern browser) and navigate to:<pre><code class="language-text">http://&lt;probe-ip&gt;/
+</code></pre>
+<em>(The probe serves the dashboard compressed with <code>gzip</code> in non-blocking mode so sensor polling and Home Assistant stay uninterrupted.)</em></li>
+<li><strong>Optional Full-Screen Tablet App (PWA):</strong> In Android Chrome, tap the menu (<strong>⋮</strong>) → <strong>Add to Home screen</strong> / <strong>Install app</strong>. The dashboard launches full-screen without browser address bars just like a dedicated wall-mounted air quality display.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+<strong>Direct Utility Links:</strong> Your existing MicroSD log download page remains at <strong><code>http://&lt;probe-ip&gt;/logs</code></strong>, and the wireless firmware update portal remains at <strong><code>http://&lt;probe-ip&gt;/update</code></strong>. Both are also linked directly inside the dashboard's <strong>Probe Controls</strong> panel.</p>
+</blockquote>
+<h3>The 3 View Modes: Cards, Compare &amp; Single Probe</h3>
+<p>Use the segmented switcher in the top header bar to switch views anytime:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">View Mode</th>
+<th style="text-align:left">Best For</th>
+<th style="text-align:left">What It Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>Cards</code></strong></td>
+<td style="text-align:left">Wall-mounted whole-home overview</td>
+<td style="text-align:left">One live summary card per probe showing <code>CO₂</code>, <code>PM2.5</code>, <code>VOC</code>, <code>HCHO</code>, <code>Temp</code>, <code>Humid</code>, active Caution/Toxic banners with 1-tap <strong><code>Silence 1h</code></strong>, battery/USB badge, Wi-Fi RSSI, firmware tag, and quick links.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Compare</code></strong></td>
+<td style="text-align:left">Side-by-side multi-room analysis</td>
+<td style="text-align:left">Clean matrix table listing every probe in columns with all 10 sensors, EPA <code>PM2.5</code> AQI, optional <strong>Outdoor</strong> column, purifier/vent speeds, and highlighted cells for Caution/Toxic values and worst room.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Single</code></strong></td>
+<td style="text-align:left">Deep-dive inspection &amp; controls</td>
+<td style="text-align:left">Balanced <strong><code>5×2</code> tile grid</strong> for all 10 <code>SEN69C</code> channels, interactive <strong>Trend History</strong> chart (toggle between <strong>Live 60 min</strong> and <strong>SD Log History</strong> CSV plotting), and the full <strong>Probe Controls</strong> panel.</td>
+</tr>
+</tbody>
+</table>
+<h3>Managing Multiple Probes &amp; Local Network Quick-Scan</h3>
+<ol>
+<li>Tap <strong><code>+ Probes</code></strong> in the top-right header bar to open the <strong>Manage Air Probes</strong> dialog.</li>
+<li><strong>Add Manually:</strong> Type a friendly room name (e.g., <code>Living Room</code>, <code>Upstairs</code>, <code>Bedroom</code>) and the probe's IP address (e.g., <code>192.168.1.105</code>), then tap <strong><code>Add</code></strong>.</li>
+<li><strong>Quick-Scan Local Network:</strong> Tap <strong><code>Scan Network</code></strong> to automatically sweep your local <code>/24</code> Wi-Fi subnet and discover every other probe online, with 1-tap <strong><code>+ Add</code></strong> buttons.</li>
+<li>Room names and your probe list are saved strictly in your browser's local storage — nothing is sent to any cloud server.</li>
+</ol>
+<h3>Remote Controls, Outdoor AQI &amp; Alert Chime</h3>
+<p>Inside <strong><code>Single</code></strong> view (<strong>Probe Controls</strong>), every control syncs bidirectionally with the physical touchscreen (and Home Assistant if used):</p>
+<ul>
+<li><strong>Brightness (<code>5–100%</code>):</strong> Smooth slider adjusting LCD backlight PWM in real time (saved to NVS flash). On low battery (<code>≤ 25%</code> cap), a status note explains the hardware limit; when Power Mode is <code>Disp OFF</code>, the new brightness applies when the screen wakes.</li>
+<li><strong>Life-Safety Alerts (<code>Alerts ON/OFF</code> &amp; <code>Silence 1h</code>):</strong> Toggle the siren/flash/popup alerts on or off, or remotely acknowledge and silence active hazard popups for 1 hour.</li>
+<li><strong>Power Mode (<code>ON</code> / <code>Disp OFF</code> / <code>OFF</code>):</strong> Blank the screen immediately while keeping <code>SEN69C</code> + Wi-Fi live (<code>Disp OFF</code>), put the probe into full standby (<code>OFF</code> — tap the probe screen to wake), or return to <code>ON</code>.</li>
+<li><strong>Temperature Unit (<code>°F</code> / <code>°C</code>):</strong> Syncs displayed units across both the tablet dashboard and the probe's physical screen.</li>
+<li><strong>Orientation (<code>Portrait</code> / <code>Land. R</code> / <code>Land. L</code>):</strong> Saves your chosen enclosure orientation to NVS and performs a clean reboot.</li>
+<li><strong>SEN69C Maintenance:</strong> Trigger <strong>Fan Clean 10s</strong> (high-RPM particulate self-clean) or <strong>SHT4x Heater</strong> (integrated drift bake pulse).</li>
+<li><strong>Utilities:</strong> Direct <strong><code>SD Logs</code></strong> (<code>/logs</code>) and <strong><code>OTA Update</code></strong> (<code>/update</code>) links.</li>
+<li><strong>Outdoor AQI Comparison (<code>Outdoor: Set ZIP / Address</code>):</strong> Enter any 5-digit US ZIP code or city/address in the header pill. Your tablet fetches outdoor AQI, <code>PM2.5</code>, <code>PM10</code>, temperature, and humidity directly from <strong>Open-Meteo</strong> (no API key required, <strong>zero</strong> load on the ESP32).</li>
+<li><strong>Browser Alert Chime (<code>Muted</code> by default):</strong> Tap the header speaker button to enable optional Web Audio chimes when any monitored probe enters Caution or Toxic status.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>Keep Concurrent Polling Light on <code>v59</code>:</strong> For best responsiveness, keep only one or two browser tabs open directly against a single probe's IP at a time. Each ESP32 serves Wi-Fi, Home Assistant, and HTTP on a single 2.4 GHz radio with compact internal RAM.</p>
+</blockquote>
+<hr />
+<h2>13. Frequently Asked Questions (FAQ)</h2>
+<ul>
+<li><strong>Q: I just powered up a brand-new unit (or replaced my SEN69C). How long do I wait for readings to stabilize or self-calibrate?</strong><br />
+<em>A:</em> Particulate matter ($\text{PM}<em>{1.0}$, $\text{PM}</em>{2.5}$, $\text{PM}<em>{4.0}$, $\text{PM}</em>{10}$) is accurate within <strong>30 seconds</strong> of power-up. Temperature and humidity reach enclosure thermal equilibrium in <strong>15–30 minutes</strong>. The $\text{CO}_2$ sensor reaches specified accuracy after <strong>12 hours</strong> of continuous runtime and completes its Automatic Self-Calibration (ASC) cycle over <strong>7 days</strong>. The VOC Index and Formaldehyde ($\text{HCHO}$) electrochemical cells require <strong>24 to 48 hours</strong> of continuous power to fully adapt to your room's background baseline. Refer to <a href="#new-unit-power-up-warm-up-stabilization--self-calibration-milestones">Section 1: New Unit Power-Up Milestones</a> for the complete milestone timeline and first-48-hour best practices!</li>
+<li><strong>Q: How do I test the caution and toxic alarm behavior?</strong><br />
+<em>A:</em> Exhale gently into the sensor intake grille. Human breath contains high levels of $\text{CO}_2$ (~40,000 ppm) and humidity. Within 2–3 seconds, $\text{CO}_2$ will surge above $1,000\text{ ppm}$ (Caution yellow) and $&gt;2,000\text{ ppm}$ (Toxic red). The screen and rear LED will flash. Tap the screen anywhere to acknowledge and silence the flashing. Within 30–60 seconds in fresh air, the system will automatically return to <code>AIR: OK</code>.</li>
+<li><strong>Q: Why does the screen stop flashing after I tap it, but the number stays colored?</strong><br />
+<em>A:</em> This is intentional by design. Tapping acknowledges the alert and stops the flashing light so it doesn't disturb the room, while keeping the specific elevated sensor highlighted in yellow or red so you know exactly which metric triggered the alarm.</li>
+<li><strong>Q: How does the offline MicroSD logging work, and why do I only see 3 files (or only <code>.SYN</code> files) when I run <code>OFFLOAD_SD_LOGS.bat</code>?</strong><br />
+<em>A:</em> Home Assistant is your <strong>primary real-time recorder</strong> whenever the probe is connected to Wi-Fi. The <code>[x] SD Log</code> checkbox on Screen 4 is an arming switch for <strong>offline logging only</strong>. While connected to Wi-Fi, the probe intentionally suspends writing to the SD card to prevent flash wear and ensure 100% bus speed for the Sensirion SEN69C laser sensor (<code>GPIO 18</code>). The probe ONLY logs to the SD card when Wi-Fi is lost or unavailable. Furthermore, each log file stores up to 1,000 rows (~2.8 hours of continuous data), and any file already uploaded to Home Assistant is renamed with a <code>.SYN</code> extension. If your probe was connected to Wi-Fi the entire time, no new offline files were generated. To test offline logging: ensure <code>[x] SD Log</code> is checked, disconnect from Wi-Fi (or take the probe to an area with no Wi-Fi) for 2–5 minutes, and then run <code>OFFLOAD_SD_LOGS.bat</code>!</li>
+<li><strong>Q: What is the difference between the &quot;SD Log&quot; checkbox on Screen 4 and &quot;Export SD to USB&quot; on Screen 5?</strong><br />
+<em>A:</em> On <strong>Screen 4 (<code>4: SETUP</code>)</strong>, <code>SD Log</code> is a configuration setting that enables or disables the background offline logging thread. On <strong>Screen 5 (<code>5: TOOLS</code>)</strong>, <code>Export SD to USB</code> is an action button that triggers the probe to stream all offline <code>.CSV</code> and <code>.SYN</code> files across the USB cable to your PC when <code>OFFLOAD_SD_LOGS.bat</code> is running.</li>
+<li><strong>Q: Can I change which sensors appear on the first tab (&quot;1: ALL&quot;)?</strong><br />
+<em>A:</em> Yes! Long-press on any sensor row for ≥ 600 ms. A selector modal will pop up allowing you to choose any of the 10 sensors for that row. Your preference is automatically saved to flash memory.</li>
+<li><strong>Q: What happens if my Wi-Fi router is offline when the probe boots?</strong><br />
+<em>A:</em> While Power Mode is active (<code>ON</code> or <code>DISP OFF</code>), the background network thread attempts up to <strong>2 Wi-Fi connections</strong> (~15 seconds apart, asynchronously so the touchscreen UI stays at 30 Hz) and then halts and disconnects until you manually tap <code>Save &amp; Join</code> on Screen 4 (or wake from <code>OFF</code> standby). While off Wi-Fi, offline MicroSD logging continues automatically if <code>[x] SD Log</code> is enabled.</li>
+<li><strong>Q: Does the alarm make an audible buzzer sound?</strong><br />
+<em>A:</em> Audible tones on GPIO 26 are active in standard life-safety alert mode and can be completely muted at any time using the <code>[Alerts]</code> checkbox on Screen 4 or via the Home Assistant switch entity.</li>
+<li><strong>Q: Does the sensor trigger false alarms immediately after powering on?</strong><br />
+<em>A:</em> No. The firmware implements Sensirion warm-up filtering (<code>0x7FFF</code> / <code>0xFFFF</code> guard), which holds all readings at safe baseline values for the first 10–20 seconds while the internal optical and chemical sensors reach operating temperature.</li>
+<li><strong>Q: Both the Wi-Fi signal icon and Home Assistant house icon remain dimmed gray after power-on.</strong><br />
+<em>A:</em> Go to <strong>Screen 4 (<code>4: SETUP</code>)</strong> and verify your Wi-Fi SSID and password. Ensure your router broadcasts a <strong>2.4 GHz</strong> Wi-Fi band (ESP32 does not support 5 GHz). You can tap <code>[Show]</code> to verify your password before joining. When connected, the Wi-Fi arcs turn green (1–3 lit arcs indicating signal strength) and the House emblem turns green once Home Assistant connects on port <code>6053</code>.</li>
+<li><strong>Q: The clock shows <code>Up 00:00:25</code> or the wrong time zone.</strong><br />
+<em>A:</em> Uptime is displayed until an NTP or Home Assistant connection is established. Set your local timezone on Screen 4 and tap <code>Save &amp; Join</code>. Once Home Assistant connects over port <code>6053</code>, it automatically synchronizes the clock to your Home Assistant server time.</li>
+<li><strong>Q: Why do I still need a USB cable for <code>v58</code> if wireless OTA is included?</strong><br />
+<em>A:</em> Probes on <code>v57</code> or older do not have the MCUboot dual-slot bootloader installed yet. Flashing <code>v58</code> once via <code>FLASH_AIR_PROBE_v58.bat</code> installs MCUboot while preserving your NVS Wi-Fi and sensor settings. Every update from <code>v59</code> onward is 100% wireless!</li>
+<li><strong>Q: What happens if power goes out or I upload the wrong file during a wireless update?</strong><br />
+<em>A:</em> The probe writes new firmware into a separate backup flash slot (<code>slot1</code>) and never touches your running firmware until MCUboot verifies its ECDSA-P256 signature and SHA-256 checksum. Even after rebooting, the new firmware runs in test mode for 15 seconds — if anything fails, MCUboot automatically rolls back to the previous working version.</li>
+<li><strong>Q: If I tap &quot;No&quot; on the Home Assistant midnight update prompt, will it keep nagging me every night?</strong><br />
+<em>A:</em> No. Tapping <strong><code>No — Skip vXX</code></strong> saves that release tag in <code>input_text.air_probe_ota_skipped_version</code> (persisted across Home Assistant restarts). Home Assistant stays quiet for that release and automatically prompts you again when the next new version is published.</li>
+<li><strong>Q: Can I view my air monitoring probe on an Android tablet without Home Assistant?</strong><br />
+<em>A:</em> Yes! Starting in <strong><code>v59</code></strong>, open <strong><code>http://&lt;probe-ip&gt;/</code></strong> directly in Chrome on any tablet, phone, or computer on the same Wi-Fi network. Use <strong><code>+ Probes</code> → <code>Scan Network</code></strong> to add multiple probes into one dashboard (<code>Cards</code>, <code>Compare</code>, and <code>Single</code> views) with full remote controls and outdoor AQI comparison. See <a href="#12-built-in-multi-probe-tablet--browser-dashboard-httpprobe-ip-no-home-assistant-required">Section 12</a> for setup steps.</li>
+<li><strong>Q: Why does a page I opened on <code>http://&lt;probe-ip&gt;/</code> work even faster when I close extra duplicate tabs?</strong><br />
+<em>A:</em> The ESP32 microcontroller shares a compact TCP buffer pool across Home Assistant (<code>TCP 6053</code>) and HTTP (<code>TCP 80</code>). <code>v59</code> streams the dashboard non-blockingly and defers manifest loading so a single browser tab loads smoothly alongside Home Assistant; keeping duplicate polling tabs closed leaves maximum network headroom.</li>
+</ul>
+
+  </div>
+</body>
+</html>

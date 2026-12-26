@@ -1,6 +1,7 @@
 # Servus Bots — Home Assistant Air Quality Monitoring Probe
 
-> **Latest Firmware:** `v58` (`v058`) — [**Download `v58.zip` (All-in-One One-Time USB Bootstrap + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v58.zip) | Browse [`email_updates/v58/`](./email_updates/v58/)  
+> **Latest Firmware:** `v59` (`v059`) — [**Download `v59.zip` (All-in-One Bundle + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v59.zip) | Browse [`email_updates/v59/`](./email_updates/v59/)  
+> **Tablet / Browser Dashboard (No HA Required):** Open **`http://<probe-ip>/`** on any Android tablet, phone, or PC browser (PWA installable!)  
 > **Wireless OTA Feed (`v59+`):** [`ota/manifest.json`](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/ota/manifest.json) | [HA Midnight 12 AM Yes/No Package](./home_assistant/air_probe_ota_package.yaml)  
 > **Operating System & UI:** Zephyr RTOS (`v3.7.0 LTS`) + Embedded LVGL (`v8.3`)  
 > **Microcontroller:** Dual-Core `ESP32` (`ELEGOO 2.8" ESP32-2432S028R` Yellow CYD & White CYD Plus `E32R28T`)  
@@ -15,14 +16,16 @@
 ```text
 ├── app/                   # Complete Zephyr RTOS C firmware source code, sysbuild & overlays
 ├── west.yml               # Zephyr West workspace manifest (v3.7.0 + MCUboot)
-├── ota/                   # Signed OTA feed (manifest.json + air_probe_v058_ota.bin)
+├── ota/                   # Signed OTA feed (manifest.json + air_probe_v059_ota.bin)
 ├── home_assistant/        # Optional midnight 12:00 AM Yes/No OTA auto-updater package
 ├── BOM.md                 # Complete Bill of Materials (parts, Digi-Key P/Ns, battery size, M3 screws)
 ├── WIRING_GUIDE.md        # Beginner-friendly (age 9+) wiring & 10 kΩ pull-up mod guide
 ├── wiring/                # High-resolution wiring diagram (PNG & SVG)
 ├── email_updates/
-│   ├── v58.zip            # All-in-one v58 download bundle (MCUboot + firmware + flasher + manual)
-│   ├── v58/               # Browsable unpacked v58 firmware, 1-click USB bootstrap, log offloader & manual
+│   ├── v59.zip            # All-in-one v59 download bundle (MCUboot + firmware + flasher + manual)
+│   ├── v59/               # Browsable unpacked v59 firmware, 1-click USB flasher, log offloader & manual
+│   ├── v58.zip            # Previous v58 all-in-one download bundle
+│   ├── v58/               # Previous v58 release archive
 │   ├── v57.zip            # Previous v57 all-in-one download bundle
 │   ├── v57/               # Previous v57 release archive
 │   └── v56/               # Previous v56 release archive
@@ -33,14 +36,26 @@
 
 ---
 
-## Quick 1-Click Firmware Update (`v58` — Final One-Time USB Bootstrap)
+## Built-In Multi-Probe Tablet & Browser Dashboard (`v59+`, No Home Assistant Required)
 
-1. Download the complete all-in-one bundle: [**`email_updates/v58.zip`**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v58.zip).
-   > **Important:** Do **not** download only `FLASH_AIR_PROBE_v58.bat` by itself — the flasher requires `esptool.exe`, `flash_v58.ps1`, `mcuboot_v058.bin`, and `air_probe_v058.bin` in the same extracted folder to work.
-2. Right-click **`v58.zip`** → **Extract All...** into a folder on your Windows PC.
-3. Plug your Air Quality Monitoring Probe into your Windows PC using a USB-C data cable.
-4. Inside the extracted folder, double-click **`FLASH_AIR_PROBE_v58.bat`** (or right-click `flash_v58.ps1` → *Run with PowerShell*).
-5. The standalone flasher automatically detects your probe's COM port and flashes both the **MCUboot dual-slot bootloader (`0x1000`)** and **signed `v58` firmware (`0x20000`)**. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash (`0x250000`) are preserved.
+Open **`http://<probe-ip>/`** directly in Chrome on any Android tablet, phone, or computer on your local Wi-Fi (tap **Add to Home screen** in Android Chrome for full-screen PWA app mode):
+- **3 View Modes:** `Cards` (all probes summary), `Compare` (side-by-side table with worst-room highlighting + outdoor column), and `Single` (balanced `5×2` all-10-sensor tiles + Live 60-min & SD Log CSV trend history charts).
+- **Multi-Probe Manager (`+ Probes`):** Add multiple probes manually or run **Scan Network** (`/24` subnet discovery) to view 1 or all probes together.
+- **Full Remote Controls:** Brightness slider, Alerts ON/OFF & Silence 1h, Power Mode (`ON` / `Disp OFF` / `OFF`), `°F`/`°C` sync, Orientation, Fan Clean 10s, SHT4x Heater, plus direct links to `/logs` and `/update`.
+- **Outdoor AQI Compare:** Browser-direct Open-Meteo lookup by US ZIP code or city/address (no API key, zero ESP32 load).
+
+---
+
+## Quick 1-Click Firmware Update (`v59`)
+
+- **Already on `v58`?** Update **100% wirelessly** via **`http://<probe-ip>/update`** or Home Assistant's **midnight 12:00 AM Yes / No** prompt — **no USB cable needed!**
+- **On `v57` or older (One-Time USB Bootstrap):**
+  1. Download the complete all-in-one bundle: [**`email_updates/v59.zip`**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v59.zip).
+     > **Important:** Do **not** download only `FLASH_AIR_PROBE_v59.bat` by itself — the flasher requires `esptool.exe`, `flash_v59.ps1`, `mcuboot_v059.bin`, and `air_probe_v059.bin` in the same extracted folder to work.
+  2. Right-click **`v59.zip`** → **Extract All...** into a folder on your Windows PC.
+  3. Plug your Air Quality Monitoring Probe into your Windows PC using a USB-C data cable.
+  4. Inside the extracted folder, double-click **`FLASH_AIR_PROBE_v59.bat`** (or right-click `flash_v59.ps1` → *Run with PowerShell*).
+  5. The standalone flasher automatically detects your probe's COM port and flashes both the **MCUboot dual-slot bootloader (`0x1000`)** and **signed `v59` firmware (`0x20000`)**. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash (`0x250000`) are preserved.
 
 ### Wireless OTA Updates (`v59+` — No USB Cable Required)
 
@@ -50,9 +65,9 @@ Once `v58` is installed, every future update is **100% wireless** with **ECDSA-P
 - **With Home Assistant (Midnight 12:00 AM Yes / No Prompt):** Copy [`home_assistant/air_probe_ota_package.yaml`](./home_assistant/air_probe_ota_package.yaml) to `/config/packages/` (see [`README_OTA_SETUP.md`](./home_assistant/README_OTA_SETUP.md)). Every night at 12:00 AM, Home Assistant checks [`ota/manifest.json`](./ota/manifest.json) and sends an actionable **Yes / No** prompt — tapping **No** skips that version until the next release arrives.
 
 **Full Documentation:**
-- Step-by-step update instructions: [`email_updates/v58/README_INSTRUCTIONS.txt`](./email_updates/v58/README_INSTRUCTIONS.txt)
-- Release changelog: [`email_updates/v58/CHANGELOG.md`](./email_updates/v58/CHANGELOG.md)
-- Complete User Manual (includes full OTA guide): [`USER_MANUAL.pdf`](./email_updates/v58/USER_MANUAL.pdf) | [`USER_MANUAL.md`](./email_updates/v58/USER_MANUAL.md) | [`USER_MANUAL.html`](./email_updates/v58/USER_MANUAL.html)
+- Step-by-step update instructions: [`email_updates/v59/README_INSTRUCTIONS.txt`](./email_updates/v59/README_INSTRUCTIONS.txt)
+- Release changelog: [`email_updates/v59/CHANGELOG.md`](./email_updates/v59/CHANGELOG.md)
+- Complete User Manual (includes Tablet Dashboard & OTA guides): [`USER_MANUAL.pdf`](./email_updates/v59/USER_MANUAL.pdf) | [`USER_MANUAL.md`](./email_updates/v59/USER_MANUAL.md) | [`USER_MANUAL.html`](./email_updates/v59/USER_MANUAL.html)
 
 ---
 
@@ -94,7 +109,7 @@ Home Assistant automatically discovers the probe via mDNS (`_esphomelib._tcp.loc
 ### Accessing MicroSD Logs
 1. **Automatic Sync to Home Assistant:** Uploads unsynced CSV logs to `POST http://<homeassistant_ip>:8123/api/webhook/air_probe_sync` and renames synced files to `.SYN`.
 2. **Built-in Web Dashboard:** Open `http://<probe_ip>/logs` (e.g., `http://192.168.1.100/logs`) in any browser on your local network (or `http://<probe_ip>/update` for wireless firmware updates).
-3. **USB Serial Offload:** Run [`email_updates/v58/OFFLOAD_SD_LOGS.bat`](./email_updates/v58/OFFLOAD_SD_LOGS.bat) and tap **Export SD to USB** on Screen 5 (`TOOLS`).
+3. **USB Serial Offload:** Run [`email_updates/v59/OFFLOAD_SD_LOGS.bat`](./email_updates/v59/OFFLOAD_SD_LOGS.bat) and tap **Export SD to USB** on Screen 5 (`TOOLS`).
 
 ---
 

@@ -1,8 +1,8 @@
 {
-  "version": 58,
-  "tag": "v58",
-  "file": "air_probe_v058_ota.bin",
-  "size": 1002762,
-  "sha256": "4643136116a257f2afc779afe5c9913335d73250b9b9e908f196852c910a8f55",
-  "notes": "MCUboot dual-slot signed OTA with auto-rollback, standalone Web OTA (/update), Home Assistant midnight 12AM Yes/No OTA, and LVGL heap + hardware WDT0 freeze protection."
+  "version": 59,
+  "tag": "v59",
+  "file": "air_probe_v059_ota.bin",
+  "size": 1009868,
+  "sha256": "9c7ffcac315ac9205c637f7b90acac54a41ef1ddc1a70507ad66c0b32d5fd328",
+  "notes": "Built-in Multi-Probe Tablet / PWA Web Dashboard (http://<probe-ip>/), live remote controls, SD log history charts, outdoor AQI compare, non-blocking HTTP streaming, and mDNS DNS-SD fix."
 }

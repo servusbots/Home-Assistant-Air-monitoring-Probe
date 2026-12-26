@@ -426,5 +426,11 @@ int app_settings_save_alarm_timing(uint8_t on_idx, uint8_t off_idx)
 	return rc;
 }
 
+void app_settings_lock_for_reboot(void)
+{
+	/* Bounded wait: ensures no concurrent NVS flash erase/program is torn by reset */
+	(void)k_mutex_lock(&s_nvs_write_mutex, K_MSEC(1500));
+}
+
 
 

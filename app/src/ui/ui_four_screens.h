@@ -78,5 +78,33 @@ void ui_verify_rapid_cycling_test(void);
  */
 void ui_set_ota_progress(bool active, uint8_t pct, const char *status_text);
 
+/**
+ * @brief Thread-safe snapshot of the active alert state for the HTTP tablet API.
+ */
+struct ui_alert_snapshot {
+	uint8_t threat;        /* 0=OK, 1=CAUTION, 2=TOXIC */
+	bool alert_silenced;
+	uint32_t silence_rem_s;
+	char culprit[16];
+	float culprit_val;
+	float culprit_limit;
+};
+
+/**
+ * @brief Copy current alert state snapshot (safe to call from HTTP/network thread).
+ */
+void ui_get_alert_snapshot(struct ui_alert_snapshot *out);
+
+/**
+ * @brief Request silencing all currently flashing alerts (marshaled onto main thread,
+ *        preserving independent per-sensor silence timers).
+ */
+void ui_request_silence_alert(void);
+
+/**
+ * @brief Request temperature display unit change (marshaled onto main thread).
+ */
+void ui_update_temp_unit(bool use_fahrenheit);
+
 #endif /* UI_FOUR_SCREENS_H_ */
 

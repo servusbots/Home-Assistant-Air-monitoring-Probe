@@ -68,5 +68,12 @@ bool hass_esphome_is_connected(void);
  */
 bool hass_esphome_get_client_ip(struct in_addr *out_ip);
 
+/**
+ * @brief Latch pending power mode / alerts state to suppress stale telemetry
+ *        overwrite during cross-thread UI drain (called by Web /api/control).
+ */
+void hass_esphome_mark_pending_power_mode(enum app_power_mode mode);
+void hass_esphome_mark_pending_alerts(bool enabled);
+
 #endif /* HASS_ESPHOME_API_H_ */
 

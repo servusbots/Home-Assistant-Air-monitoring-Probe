@@ -75,5 +75,11 @@ int app_settings_save_use_fahrenheit(bool use_f);
  */
 int app_settings_save_alarm_timing(uint8_t on_idx, uint8_t off_idx);
 
+/**
+ * @brief Wait for any in-flight NVS flash write and hold s_nvs_write_mutex
+ *        immediately before calling sys_reboot() to prevent mid-write corruption.
+ */
+void app_settings_lock_for_reboot(void);
+
 #endif /* NVS_SETTINGS_H_ */
 

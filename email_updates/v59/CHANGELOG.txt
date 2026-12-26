@@ -1,0 +1,54 @@
+==============================================================================
+SERVUS BOTS - AIR QUALITY MONITORING PROBE
+Firmware Release v59 (v059) - Official Changelog
+==============================================================================
+
+Release Date: December 2026
+Version Tag:  v59 (v059)
+Bootloader:   mcuboot_v059.bin (51,968 bytes, offset 0x1000)
+              SHA-256: 135565d9052e54097ee5dd4dcb90fdb0bb309e4803c78368e209432a089742aa
+Firmware:     air_probe_v059.bin (1,009,868 bytes, offset 0x20000)
+              SHA-256: 9c7ffcac315ac9205c637f7b90acac54a41ef1ddc1a70507ad66c0b32d5fd328
+Hardware:     ELEGOO 2.8" ESP32 CYD (ESP32-2432S028R / E32R28T) + SEN69C
+OS / UI:      Zephyr RTOS v3.7 LTS + MCUboot (ECDSA-P256) + LVGL v8.3
+
+* Probes already on v58: Update 100% wirelessly via http://<probe-ip>/update
+  or Home Assistant's midnight 12:00 AM Yes/No prompt (no USB cable needed).
+* Probes on v57 or older: Run FLASH_AIR_PROBE_v59.bat once via USB (keeps NVS).
+
+------------------------------------------------------------------------------
+WHAT'S NEW & FIXED IN VERSION v59:
+------------------------------------------------------------------------------
+1. Built-In Multi-Probe Tablet & PWA Web Dashboard (http://<probe-ip>/):
+   - Zero-dependency dark-mode dashboard embedded in Flash (18,448 B gzip,
+     0 B static DRAM). Supports Android Chrome "Add to Home screen" (PWA).
+   - 3 View Modes: Cards (all probes overview), Compare (side-by-side table
+     with worst-room highlighting + outdoor column), Single (balanced 5x2
+     all-10-sensor tiles + Live 60m & SD CSV Trend History + full controls).
+   - + Probes Manager: Add manually by IP or 1-tap Scan Network (/24 sweep).
+   - Full Remote Controls: Brightness (5-100%), Alerts ON/OFF & Silence 1h,
+     Power Mode (ON / Disp OFF / OFF), F/C unit sync, Orientation (reboots),
+     Fan Clean 10s, SHT4x Heater, plus SD Logs (/logs) & OTA Update (/update).
+   - Browser-direct Outdoor AQI lookup by US ZIP or city/address (Open-Meteo,
+     no API key, zero ESP32 load). Alert chime muted by default.
+
+2. Non-Blocking HTTP Streaming & Concurrency Fix (BUG-018):
+   - Converted GET / to a non-blocking 5 ms streamer so Home Assistant
+     (TCP 6053) and web browsers never starve RX buffers.
+   - Deferred manifest injection (400 ms) + inline empty favicon (data:,) so
+     Chrome opens only 1 TCP connection on initial page load.
+   - Added pre-response RX drain, 204 /favicon.ico, 300 ms burst cap, 503
+     busy fallback, CORS/PNA headers, and pause-listen during OTA uploads.
+
+3. mDNS DNS-SD & Cross-Thread Safety Hardening:
+   - Fixed Zephyr 3.7 mDNS service registration (unique device ID, BE16 ports,
+     RFC 6763 TXT records for _esphomelib._tcp and _http._tcp).
+   - Atomic UI sync latches, strict validate-before-apply JSON control API,
+     safe reboot settings lock, and warmup guard on sensor wake.
+
+4. Memory & Verification:
+   - FLASH: 1,009,652 B (24.07%) | IRAM: 87,552 B (36.38%)
+   - DRAM:  194,880 B / 192 KB (99.12%) | LVGL free: 5,248 B (5,188 B max)
+   - Independent pro reviews: PASS (0 P0/P1/P2)
+   - Stage 3 regression suite: ALL_REGRESSION_GATES_PASSED = True
+   - Live Chrome + Home Assistant concurrent check: 6/6 PASS, 0 net_buf errs

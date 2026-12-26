@@ -89,14 +89,10 @@ static const char *get_alarm_off_short_label(void)
 	return s_alarm_preset_short[idx];
 }
 
-/* Cross-thread UI sync latches (written by net_hass_tid, applied by main LVGL loop) */
-static volatile bool s_alerts_sync_pending = false;
-static volatile bool s_alerts_sync_val = true;
-static volatile bool s_pwr_sync_pending = false;
-static volatile int s_pwr_sync_mode = POWER_MODE_ON;
-static volatile bool s_pwr_sync_apply_hw = false;
-static volatile bool s_brt_sync_pending = false;
-static volatile uint8_t s_brt_sync_val = 75;
+/* Cross-thread UI sync latches (single atomic_t swap — zero multi-variable races) */
+static atomic_t s_alerts_sync_cmd = ATOMIC_INIT(-1); /* -1=idle, 0=OFF, 1=ON */
+static atomic_t s_pwr_sync_cmd = ATOMIC_INIT(-1);    /* -1=idle, bit8=apply_hw, low8=mode */
+static atomic_t s_brt_sync_cmd = ATOMIC_INIT(-1);    /* -1=idle, 5..100=pct */
 
 /* Screen 1: All 10 Sensors in Distinct Signature Colors */
 static lv_obj_t *s_scr1_val_lbls[SENSOR_COUNT];
@@ -192,6 +188,34 @@ static bool s_ota_ui_dirty;
 static bool s_ota_ui_active;
 static uint8_t s_ota_ui_pct;
 static char s_ota_ui_text[48];
+
+/* Thread-safe alert snapshot & remote tablet control marshaling */
+static K_MUTEX_DEFINE(s_alert_snap_mutex);
+static struct ui_alert_snapshot s_alert_snap;
+static atomic_t s_silence_sync_pending = ATOMIC_INIT(0);
+static atomic_t s_unit_sync_cmd = ATOMIC_INIT(-1); /* -1=idle, 0=C, 1=F */
+
+void ui_get_alert_snapshot(struct ui_alert_snapshot *out)
+{
+	if (!out) {
+		return;
+	}
+	memset(out, 0, sizeof(*out));
+	if (k_mutex_lock(&s_alert_snap_mutex, K_MSEC(20)) == 0) {
+		*out = s_alert_snap;
+		k_mutex_unlock(&s_alert_snap_mutex);
+	}
+}
+
+void ui_request_silence_alert(void)
+{
+	atomic_set(&s_silence_sync_pending, 1);
+}
+
+void ui_update_temp_unit(bool use_fahrenheit)
+{
+	atomic_set(&s_unit_sync_cmd, use_fahrenheit ? 1 : 0);
+}
 
 void ui_set_ota_progress(bool active, uint8_t pct, const char *status_text)
 {
@@ -1406,26 +1430,29 @@ static void style_alarm_dropdown(lv_obj_t *dd, uint8_t selected_idx)
 	lv_obj_add_event_cb(dd, alarm_timing_dd_cb, LV_EVENT_VALUE_CHANGED, NULL);
 }
 
-static void temp_unit_btn_cb(lv_event_t *e)
+static void apply_temp_unit_state(bool use_f)
 {
-	ARG_UNUSED(e);
-	power_backlight_notify_touch();
-	g_cfg.use_fahrenheit = !g_cfg.use_fahrenheit;
-	(void)app_settings_save_use_fahrenheit(g_cfg.use_fahrenheit);
+	if (k_mutex_lock(&g_state_mutex, K_MSEC(50)) == 0) {
+		g_cfg.use_fahrenheit = use_f;
+		k_mutex_unlock(&g_state_mutex);
+	} else {
+		g_cfg.use_fahrenheit = use_f;
+	}
+	(void)app_settings_save_use_fahrenheit(use_f);
 
 	bool is_landscape = (lv_disp_get_hor_res(NULL) == 320);
 	if (s_lbl_temp_unit) {
 		if (is_landscape) {
 			lv_label_set_text_fmt(s_lbl_temp_unit, "Temp\n\xC2\xB0%c",
-					      g_cfg.use_fahrenheit ? 'F' : 'C');
+					      use_f ? 'F' : 'C');
 		} else {
 			lv_label_set_text_fmt(s_lbl_temp_unit, "Unit: \xC2\xB0%c",
-					      g_cfg.use_fahrenheit ? 'F' : 'C');
+					      use_f ? 'F' : 'C');
 		}
 	}
 	if (s_btn_temp_unit) {
 		lv_obj_set_style_bg_color(s_btn_temp_unit,
-			g_cfg.use_fahrenheit ? lv_color_hex(0x0284C7) : lv_color_hex(0x0F766E), 0);
+			use_f ? lv_color_hex(0x0284C7) : lv_color_hex(0x0F766E), 0);
 	}
 
 	refresh_custom_card_headers();
@@ -1437,6 +1464,13 @@ static void temp_unit_btn_cb(lv_event_t *e)
 		s_scr3_last_alert[slot] = 0xFF;
 	}
 	s_chart_needs_refresh = true;
+}
+
+static void temp_unit_btn_cb(lv_event_t *e)
+{
+	ARG_UNUSED(e);
+	power_backlight_notify_touch();
+	apply_temp_unit_state(!g_cfg.use_fahrenheit);
 }
 
 static void sd_log_checkbox_cb(lv_event_t *e)
@@ -1488,16 +1522,12 @@ static void update_pwr_btn_styles(enum app_power_mode active_mode)
 
 void ui_update_power_mode(enum app_power_mode mode)
 {
-	s_pwr_sync_mode = (int)mode;
-	s_pwr_sync_apply_hw = true;
-	s_pwr_sync_pending = true;
+	atomic_set(&s_pwr_sync_cmd, (atomic_val_t)(0x100 | ((int)mode & 0xFF)));
 }
 
 void ui_sync_power_mode_btns(enum app_power_mode mode)
 {
-	s_pwr_sync_mode = (int)mode;
-	s_pwr_sync_apply_hw = false;
-	s_pwr_sync_pending = true;
+	atomic_set(&s_pwr_sync_cmd, (atomic_val_t)((int)mode & 0xFF));
 }
 
 void ui_update_brightness(uint8_t brightness_pct)
@@ -1507,14 +1537,12 @@ void ui_update_brightness(uint8_t brightness_pct)
 	} else if (brightness_pct > 100) {
 		brightness_pct = 100;
 	}
-	s_brt_sync_val = brightness_pct;
-	s_brt_sync_pending = true;
+	atomic_set(&s_brt_sync_cmd, (atomic_val_t)brightness_pct);
 }
 
 void ui_update_alerts_enabled(bool enabled)
 {
-	s_alerts_sync_val = enabled;
-	s_alerts_sync_pending = true;
+	atomic_set(&s_alerts_sync_cmd, enabled ? 1 : 0);
 }
 
 static void pwr_mode_btn_cb(lv_event_t *e)
@@ -2695,20 +2723,21 @@ void ui_four_screens_update(const struct sen69c_sample *sample,
 {
 	int64_t now_ms = k_uptime_get();
 
-	/* -1. Apply cross-thread HASS sync updates safely inside LVGL main thread */
-	if (s_pwr_sync_pending) {
-		int pmode = s_pwr_sync_mode;
-		bool apply_hw = s_pwr_sync_apply_hw;
-		s_pwr_sync_pending = false;
-		s_pwr_sync_apply_hw = false;
-		if (apply_hw) {
+	/* -1. Apply cross-thread HASS / Web sync updates safely inside LVGL main thread */
+	atomic_val_t pwr_cmd = atomic_set(&s_pwr_sync_cmd, -1);
+	if (pwr_cmd >= 0) {
+		int pmode = (int)(pwr_cmd & 0xFF);
+		bool apply_hw = (pwr_cmd & 0x100) != 0;
+		if (apply_hw && pmode <= POWER_MODE_OFF) {
 			power_backlight_set_mode_ex((enum app_power_mode)pmode, true);
 		}
-		update_pwr_btn_styles((enum app_power_mode)pmode);
+		if (pmode <= POWER_MODE_OFF) {
+			update_pwr_btn_styles((enum app_power_mode)pmode);
+		}
 	}
-	if (s_brt_sync_pending) {
-		uint8_t pct = s_brt_sync_val;
-		s_brt_sync_pending = false;
+	atomic_val_t brt_cmd = atomic_set(&s_brt_sync_cmd, -1);
+	if (brt_cmd >= 5 && brt_cmd <= 100) {
+		uint8_t pct = (uint8_t)brt_cmd;
 		power_backlight_set_brightness(pct);
 		if (s_slider_brt) {
 			lv_slider_set_value(s_slider_brt, (int32_t)pct, LV_ANIM_OFF);
@@ -2718,10 +2747,20 @@ void ui_four_screens_update(const struct sen69c_sample *sample,
 					      (unsigned int)pct);
 		}
 	}
-	if (s_alerts_sync_pending) {
-		bool en = s_alerts_sync_val;
-		s_alerts_sync_pending = false;
-		apply_alerts_enabled_state(en);
+	atomic_val_t alerts_cmd = atomic_set(&s_alerts_sync_cmd, -1);
+	if (alerts_cmd >= 0) {
+		apply_alerts_enabled_state(alerts_cmd != 0);
+	}
+	atomic_val_t unit_cmd = atomic_set(&s_unit_sync_cmd, -1);
+	if (unit_cmd >= 0) {
+		apply_temp_unit_state(unit_cmd != 0);
+	}
+	if (atomic_cas(&s_silence_sync_pending, 1, 0)) {
+		for (int i = 0; i < SENSOR_COUNT; i++) {
+			if (s_sensor_alerts[i].flashing) {
+				silence_sensor_alert(i, now_ms, "Web:");
+			}
+		}
 	}
 
 	/* 0-ota. Apply thread-safe lazy OTA firmware update modal overlay */
@@ -2983,8 +3022,49 @@ void ui_four_screens_update(const struct sen69c_sample *sample,
 	power_backlight_set_alarm_wake(g_cfg.alerts_enabled && alarm_flashing_now);
 
 	uint8_t max_active_level = AQ_LEVEL_GOOD;
-	(void)find_highest_active_sensor(s_has_sensor_vals ? s_last_sensor_vals : NULL, &max_active_level);
+	int top_active_id = find_highest_active_sensor(s_has_sensor_vals ? s_last_sensor_vals : NULL, &max_active_level);
 	s_active_alert_level = max_active_level;
+
+	/* Publish thread-safe alert snapshot for HTTP tablet dashboard (/api/live) */
+	struct ui_alert_snapshot snap = { 0 };
+	if (g_cfg.alerts_enabled && max_active_level >= AQ_LEVEL_MODERATE && s_has_sensor_vals) {
+		snap.threat = (max_active_level == AQ_LEVEL_HAZARDOUS) ? 2U : 1U;
+		int snap_sid = (best_flash_id >= 0) ? best_flash_id : top_active_id;
+		if (snap_sid >= 0 && snap_sid < SENSOR_COUNT) {
+			uint8_t snap_lvl = (best_flash_id >= 0)
+				? s_sensor_alerts[snap_sid].flashing_level
+				: s_sensor_alerts[snap_sid].active_level;
+			bool is_tox = (snap_lvl == AQ_LEVEL_HAZARDOUS);
+			strncpy(snap.culprit, g_sensor_meta[snap_sid].short_name,
+				sizeof(snap.culprit) - 1);
+			snap.culprit_val = s_last_sensor_vals[snap_sid];
+			snap.culprit_limit = is_tox ? g_sensor_meta[snap_sid].alert_threshold
+						    : g_sensor_meta[snap_sid].warn_threshold;
+			if (best_flash_id < 0) {
+				snap.alert_silenced = true;
+				int64_t best_rem = 0;
+				for (int i = 0; i < SENSOR_COUNT; i++) {
+					if (i == SENSOR_TEMP || i == SENSOR_HUMIDITY) {
+						continue;
+					}
+					if (s_sensor_alerts[i].active_level == max_active_level &&
+					    s_sensor_alerts[i].off_until_ms > now_ms) {
+						int64_t rem = s_sensor_alerts[i].off_until_ms - now_ms;
+						if (best_rem == 0 || rem < best_rem) {
+							best_rem = rem;
+						}
+					}
+				}
+				if (best_rem > 0) {
+					snap.silence_rem_s = (uint32_t)((best_rem + 999LL) / 1000LL);
+				}
+			}
+		}
+	}
+	if (k_mutex_lock(&s_alert_snap_mutex, K_NO_WAIT) == 0) {
+		s_alert_snap = snap;
+		k_mutex_unlock(&s_alert_snap_mutex);
+	}
 
 	struct threat_info popup_threat = { 0 };
 	bool has_popup_threat = (best_flash_id >= 0 && s_has_sensor_vals) &&

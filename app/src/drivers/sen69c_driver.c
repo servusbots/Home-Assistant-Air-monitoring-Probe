@@ -733,6 +733,9 @@ int sen69c_set_measurement_active(bool enable) {
   int rc = sen69c_write_cmd(cmd);
   if (rc == 0) {
     s_measurement_started = enable;
+    if (enable) {
+      s_meas_started_at_ms = k_uptime_get();
+    }
   }
   k_msleep(50);
   k_mutex_unlock(&s_i2c_mutex);

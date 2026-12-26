@@ -374,7 +374,7 @@ static void net_hass_thread_fn(void *p1, void *p2, void *p3) {
     /* 6. Process Home Assistant OTA Check / LAN HTTP Pull Requests */
     ota_mgr_process();
 
-    k_msleep(50);
+    k_msleep(sd_http_server_has_active_stream() ? 5 : 50);
   }
 }
 
