@@ -1,0 +1,20 @@
+SERVUS BOTS - AIR QUALITY MONITORING PROBE
+Firmware Release v61 (v061) - Changelog
+Release Date: December 2026
+
+Binaries:
+  mcuboot_v061.bin   (51,968 bytes, offset 0x1000)
+  air_probe_v061.bin (1,008,542 bytes, offset 0x20000, ECDSA-P256 signed)
+  SHA-256: d851ff748858a785ac71987894b1d737d05070ca99e947250e48e4404895662a
+
+What's Fixed in v61:
+  1. CRITICAL BUG-019 FIX: Eliminated hourly (56m 15s) reboots on v59/v60 caused
+     by net_socket_service 1,408 B stack overflow into logging_stack during mDNS
+     DNS-SD multicast replies.
+       - Raised CONFIG_NET_SOCKETS_SERVICE_STACK_SIZE to 2688 (+1,280 B)
+       - Added __noinline to large HTTP handlers (sd_http_server_process: 1776->368 B)
+       - Rebalanced NET_THREAD_STACK_SIZE=3712 & WATCHDOG_THREAD_STACK_SIZE=1152
+  2. Clean version increment to v61 (v061). Preserves all v60/v59/v58/v57/v56 fixes.
+
+Memory:
+  FLASH: 1,008,328 B (24.04%) | DRAM: 194,880 B / 192 KB (99.12%)
