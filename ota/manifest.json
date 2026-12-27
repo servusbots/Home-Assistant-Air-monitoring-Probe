@@ -1,8 +1,8 @@
 {
-  "version": 61,
-  "tag": "v61",
-  "file": "air_probe_v061_ota.bin",
-  "size": 1008542,
-  "sha256": "d851ff748858a785ac71987894b1d737d05070ca99e947250e48e4404895662a",
-  "notes": "Fix hourly (56m) mDNS DNS-SD stack overflow reboot (BUG-019); all v60 features included."
+  "version": 60,
+  "tag": "v60",
+  "file": "air_probe_v060_ota.bin",
+  "size": 1009864,
+  "sha256": "152c5b475700087f2d35890e10b78d1a26780533856d2a4509963b2b60136236",
+  "notes": "Auto update banner + Skip vXX in Web GUI, zero-jq HA Settings->Updates auto-refresh."
 }

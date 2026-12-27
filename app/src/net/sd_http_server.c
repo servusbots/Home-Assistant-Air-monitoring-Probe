@@ -137,7 +137,7 @@ static void send_http_404(int cli_fd) {
   (void)http_send_all(cli_fd, resp, strlen(resp));
 }
 
-static __noinline void serve_html_dashboard(int cli_fd) {
+static void serve_html_dashboard(int cli_fd) {
   static const char html_top[] =
       "HTTP/1.1 200 OK\r\n"
       "Content-Type: text/html; charset=utf-8\r\n"
@@ -255,7 +255,7 @@ static __noinline void serve_html_dashboard(int cli_fd) {
   (void)http_send_all(cli_fd, footer, strlen(footer));
 }
 
-static __noinline void drain_rx_nonblock(int fd) {
+static void drain_rx_nonblock(int fd) {
   char tmp[128];
   for (int i = 0; i < 32; i++) {
     ssize_t n = zsock_recv(fd, tmp, sizeof(tmp), ZSOCK_MSG_DONTWAIT);
@@ -265,7 +265,7 @@ static __noinline void drain_rx_nonblock(int fd) {
   }
 }
 
-static __noinline void send_json_response(int cli_fd, const char *status, const char *json) {
+static void send_json_response(int cli_fd, const char *status, const char *json) {
   char hdr[384];
   size_t jlen = strlen(json);
   snprintf(hdr, sizeof(hdr),
@@ -369,7 +369,7 @@ static void pump_dashboard_stream(void) {
   }
 }
 
-static __noinline bool start_tablet_dashboard(int cli_fd) {
+static bool start_tablet_dashboard(int cli_fd) {
   if (s_dash_fd >= 0) {
     pump_dashboard_stream();
   }
@@ -420,7 +420,7 @@ static void serve_favicon_204(int cli_fd) {
   (void)http_send_all(cli_fd, resp, sizeof(resp) - 1);
 }
 
-static __noinline void serve_pwa_manifest(int cli_fd) {
+static void serve_pwa_manifest(int cli_fd) {
   static const char body[] =
       "{\"name\":\"Servus Bots Air Monitor\",\"short_name\":\"Air Monitor\","
       "\"start_url\":\"/\",\"display\":\"standalone\","
@@ -438,7 +438,7 @@ static __noinline void serve_pwa_manifest(int cli_fd) {
   (void)http_send_all(cli_fd, body, sizeof(body) - 1);
 }
 
-static __noinline void serve_live_json(int cli_fd) {
+static void serve_live_json(int cli_fd) {
   struct sen69c_sample sample = {0};
   uint8_t brightness = 80;
   uint8_t pwr_mode = POWER_MODE_ON;
@@ -524,7 +524,7 @@ static __noinline void serve_live_json(int cli_fd) {
   k_free(json);
 }
 
-static __noinline void serve_logs_json(int cli_fd) {
+static void serve_logs_json(int cli_fd) {
   char *json = k_malloc(768);
   if (!json) {
     send_json_response(cli_fd, "503 Service Unavailable",
@@ -724,8 +724,8 @@ static bool json_parse_str(const char *json, const char *key, char *out,
 static bool extract_http_header(const char *hdrs, const char *name,
                                 char *out, size_t cap);
 
-static __noinline void handle_control_post(int cli_fd, const char *initial,
-                                           size_t initial_len) {
+static void handle_control_post(int cli_fd, const char *initial,
+                                size_t initial_len) {
   if (ota_mgr_is_active()) {
     send_json_response(cli_fd, "409 Conflict",
                        "{\"ok\":false,\"error\":\"OTA update in progress\"}");
@@ -977,7 +977,7 @@ static __noinline void handle_control_post(int cli_fd, const char *initial,
   send_json_response(cli_fd, "200 OK", "{\"ok\":true,\"rebooting\":false}");
 }
 
-static __noinline void serve_ota_status_json(int cli_fd) {
+static void serve_ota_status_json(int cli_fd) {
   struct ota_status st;
   ota_mgr_get_status(&st);
   struct battery_status bst;
@@ -998,7 +998,7 @@ static __noinline void serve_ota_status_json(int cli_fd) {
   send_json_response(cli_fd, "200 OK", json);
 }
 
-static __noinline void serve_ota_page(int cli_fd) {
+static void serve_ota_page(int cli_fd) {
   struct ota_status st;
   ota_mgr_get_status(&st);
   struct battery_status bst;
@@ -1160,7 +1160,7 @@ static bool extract_http_header(const char *hdrs, const char *name,
   return false;
 }
 
-static __noinline bool handle_ota_upload(int cli_fd, const char *initial, size_t initial_len) {
+static bool handle_ota_upload(int cli_fd, const char *initial, size_t initial_len) {
   struct timeval tv = { .tv_sec = 15, .tv_usec = 0 };
   (void)zsock_setsockopt(cli_fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
   (void)zsock_setsockopt(cli_fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
@@ -1291,7 +1291,7 @@ static __noinline bool handle_ota_upload(int cli_fd, const char *initial, size_t
   return true;
 }
 
-static __noinline void serve_csv_download(int cli_fd, const char *filename) {
+static void serve_csv_download(int cli_fd, const char *filename) {
   /* Security: validate filename format */
   if (!is_safe_csv_name(filename)) {
     send_http_404(cli_fd);
@@ -1353,64 +1353,6 @@ static __noinline void serve_csv_download(int cli_fd, const char *filename) {
   sen69c_spi3_bus_lock();
   (void)fs_close(&file);
   sen69c_spi3_bus_unlock();
-}
-
-static __noinline void handle_set_orientation(int cli_fd, const char *req) {
-  /* Inspect only the request line target (not User-Agent / Referer headers) */
-  char target_line[96] = {0};
-  const char *line_end = strstr(req, " HTTP/");
-  size_t tlen = line_end ? (size_t)(line_end - req) : strlen(req);
-  if (tlen >= sizeof(target_line)) {
-    tlen = sizeof(target_line) - 1;
-  }
-  memcpy(target_line, req, tlen);
-  target_line[tlen] = '\0';
-
-  uint8_t new_orient = APP_ORIENTATION_PORTRAIT;
-  if (strstr(target_line, "flip") != NULL) {
-    if (g_cfg.orientation == APP_ORIENTATION_PORTRAIT) {
-      new_orient = APP_ORIENTATION_LANDSCAPE_LEFT;
-    } else if (g_cfg.orientation == APP_ORIENTATION_LANDSCAPE_LEFT) {
-      new_orient = APP_ORIENTATION_LANDSCAPE_RIGHT;
-    } else {
-      new_orient = APP_ORIENTATION_PORTRAIT;
-    }
-  } else if (strstr(target_line, "left") != NULL || strstr(target_line, "Left") != NULL) {
-    new_orient = APP_ORIENTATION_LANDSCAPE_LEFT;
-  } else if (strstr(target_line, "right") != NULL || strstr(target_line, "Right") != NULL ||
-             strstr(target_line, "landscape") != NULL ||
-             strstr(target_line, "Landscape") != NULL) {
-    new_orient = APP_ORIENTATION_LANDSCAPE_RIGHT;
-  } else {
-    new_orient = APP_ORIENTATION_PORTRAIT;
-  }
-  LOG_INF("HTTP Web Server: Set orientation request -> %s",
-          (new_orient == APP_ORIENTATION_LANDSCAPE_LEFT)
-              ? "Landscape Left"
-              : ((new_orient == APP_ORIENTATION_LANDSCAPE_RIGHT)
-                     ? "Landscape Right"
-                     : "Vertical"));
-  (void)app_settings_save_orientation(new_orient);
-  (void)hass_esphome_publish_orientation(new_orient);
-  const char *resp = "HTTP/1.1 200 OK\r\n"
-                     "Content-Type: text/html; charset=utf-8\r\n"
-                     "Connection: close\r\n\r\n"
-                     "<!DOCTYPE html><html><body "
-                     "style='background:#0F172A;color:#38BDF8;font-family:"
-                     "sans-serif;text-align:center;padding:50px'>"
-                     "<h2>Orientation Updated!</h2>"
-                     "<p style='color:#F8FAFC'>Probe is executing a clean "
-                     "reboot into the new orientation.</p>"
-                     "<p style='color:#94A3B8'>Redirecting back to "
-                     "dashboard in 6 seconds...</p>"
-                     "<script>setTimeout(function(){ "
-                     "window.location.href='/'; }, 6000);</script>"
-                     "</body></html>";
-  (void)http_send_all(cli_fd, resp, strlen(resp));
-  zsock_close(cli_fd);
-  k_sleep(K_MSEC(500));
-  app_settings_lock_for_reboot();
-  sys_reboot(SYS_REBOOT_WARM);
 }
 
 void sd_http_server_process(void) {
@@ -1511,7 +1453,61 @@ void sd_http_server_process(void) {
       } else if (is_route_match(req, "GET", "/api/set_orientation") ||
                  is_route_match(req, "GET", "/api/orientation")) {
         drain_rx_nonblock(cli_fd);
-        handle_set_orientation(cli_fd, req);
+        /* Inspect only the request line target (not User-Agent / Referer headers) */
+        char target_line[96] = {0};
+        const char *line_end = strstr(req, " HTTP/");
+        size_t tlen = line_end ? (size_t)(line_end - req) : strlen(req);
+        if (tlen >= sizeof(target_line)) {
+          tlen = sizeof(target_line) - 1;
+        }
+        memcpy(target_line, req, tlen);
+        target_line[tlen] = '\0';
+
+        uint8_t new_orient = APP_ORIENTATION_PORTRAIT;
+        if (strstr(target_line, "flip") != NULL) {
+          if (g_cfg.orientation == APP_ORIENTATION_PORTRAIT) {
+            new_orient = APP_ORIENTATION_LANDSCAPE_LEFT;
+          } else if (g_cfg.orientation == APP_ORIENTATION_LANDSCAPE_LEFT) {
+            new_orient = APP_ORIENTATION_LANDSCAPE_RIGHT;
+          } else {
+            new_orient = APP_ORIENTATION_PORTRAIT;
+          }
+        } else if (strstr(target_line, "left") != NULL || strstr(target_line, "Left") != NULL) {
+          new_orient = APP_ORIENTATION_LANDSCAPE_LEFT;
+        } else if (strstr(target_line, "right") != NULL || strstr(target_line, "Right") != NULL ||
+                   strstr(target_line, "landscape") != NULL ||
+                   strstr(target_line, "Landscape") != NULL) {
+          new_orient = APP_ORIENTATION_LANDSCAPE_RIGHT;
+        } else {
+          new_orient = APP_ORIENTATION_PORTRAIT;
+        }
+        LOG_INF("HTTP Web Server: Set orientation request -> %s",
+                (new_orient == APP_ORIENTATION_LANDSCAPE_LEFT)
+                    ? "Landscape Left"
+                    : ((new_orient == APP_ORIENTATION_LANDSCAPE_RIGHT)
+                           ? "Landscape Right"
+                           : "Vertical"));
+        (void)app_settings_save_orientation(new_orient);
+        (void)hass_esphome_publish_orientation(new_orient);
+        const char *resp = "HTTP/1.1 200 OK\r\n"
+                           "Content-Type: text/html; charset=utf-8\r\n"
+                           "Connection: close\r\n\r\n"
+                           "<!DOCTYPE html><html><body "
+                           "style='background:#0F172A;color:#38BDF8;font-family:"
+                           "sans-serif;text-align:center;padding:50px'>"
+                           "<h2>Orientation Updated!</h2>"
+                           "<p style='color:#F8FAFC'>Probe is executing a clean "
+                           "reboot into the new orientation.</p>"
+                           "<p style='color:#94A3B8'>Redirecting back to "
+                           "dashboard in 6 seconds...</p>"
+                           "<script>setTimeout(function(){ "
+                           "window.location.href='/'; }, 6000);</script>"
+                           "</body></html>";
+        (void)http_send_all(cli_fd, resp, strlen(resp));
+        zsock_close(cli_fd);
+        k_sleep(K_MSEC(500));
+        app_settings_lock_for_reboot();
+        sys_reboot(SYS_REBOOT_WARM);
         return;
       } else if (is_route_match(req, "GET", "/logs")) {
         drain_rx_nonblock(cli_fd);

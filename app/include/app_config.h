@@ -11,9 +11,9 @@
 #include <stdint.h>
 
 /* Firmware Version (Single Source of Truth) */
-#define APP_FW_VERSION_NUM    61
-#define APP_FW_VERSION_STR    "v61"
-#define APP_FW_VERSION_PADDED "v061"
+#define APP_FW_VERSION_NUM    60
+#define APP_FW_VERSION_STR    "v60"
+#define APP_FW_VERSION_PADDED "v060"
 
 /* ==========================================================================
  * 1. Ten-Sensor Enumeration & Signature Color Palette (Screens 1, 2 & 3)

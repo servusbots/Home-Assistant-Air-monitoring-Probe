@@ -55,7 +55,7 @@ void k_sys_fatal_error_handler(unsigned int reason,
  * Strictly HIGHER priority than main() (0) so it ALWAYS preempts a stuck UI
  * loop; executes clean warm reboot if UI heartbeat stalls > 5s.
  * ========================================================================== */
-#define WATCHDOG_THREAD_STACK_SIZE 1152
+#define WATCHDOG_THREAD_STACK_SIZE 1536
 #define WATCHDOG_THREAD_PRIORITY -1
 
 static void ui_watchdog_thread_fn(void *p1, void *p2, void *p3) {
@@ -142,7 +142,7 @@ K_THREAD_DEFINE(sensor_poll_tid, SENSOR_THREAD_STACK_SIZE,
 /* ==========================================================================
  * Thread 2: Wi-Fi, SNTP Clock Sync, ESPHome Native API & HTTP Log Server
  * ========================================================================== */
-#define NET_THREAD_STACK_SIZE 3712
+#define NET_THREAD_STACK_SIZE 4608
 #define NET_THREAD_PRIORITY 7
 
 #define WIFI_MAX_AUTO_ATTEMPTS 2
