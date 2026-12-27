@@ -1,6 +1,6 @@
 # Servus Bots — Home Assistant Air Quality Monitoring Probe
 
-> **Latest Firmware:** `v59` (`v059`) — [**Download `v59.zip` (All-in-One Bundle + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v59.zip) | Browse [`email_updates/v59/`](./email_updates/v59/)  
+> **Latest Firmware:** `v60` (`v060`) — [**Download `v59.zip` (All-in-One Bundle + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v60.zip) | Browse [`email_updates/v60/`](./email_updates/v60/)  
 > **Tablet / Browser Dashboard (No HA Required):** Open **`http://<probe-ip>/`** on any Android tablet, phone, or PC browser (PWA installable!)  
 > **Wireless OTA Feed (`v59+`):** [`ota/manifest.json`](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/ota/manifest.json) | [HA Midnight 12 AM Yes/No Package](./home_assistant/air_probe_ota_package.yaml)  
 > **Operating System & UI:** Zephyr RTOS (`v3.7.0 LTS`) + Embedded LVGL (`v8.3`)  
@@ -16,14 +16,14 @@
 ```text
 ├── app/                   # Complete Zephyr RTOS C firmware source code, sysbuild & overlays
 ├── west.yml               # Zephyr West workspace manifest (v3.7.0 + MCUboot)
-├── ota/                   # Signed OTA feed (manifest.json + air_probe_v059_ota.bin)
+├── ota/                   # Signed OTA feed (manifest.json + air_probe_v060_ota.bin)
 ├── home_assistant/        # Optional midnight 12:00 AM Yes/No OTA auto-updater package
 ├── BOM.md                 # Complete Bill of Materials (parts, Digi-Key P/Ns, battery size, M3 screws)
 ├── WIRING_GUIDE.md        # Beginner-friendly (age 9+) wiring & 10 kΩ pull-up mod guide
 ├── wiring/                # High-resolution wiring diagram (PNG & SVG)
 ├── email_updates/
-│   ├── v59.zip            # All-in-one v59 download bundle (MCUboot + firmware + flasher + manual)
-│   ├── v59/               # Browsable unpacked v59 firmware, 1-click USB flasher, log offloader & manual
+│   ├── v59.zip            # All-in-one v60 download bundle (MCUboot + firmware + flasher + manual)
+│   ├── v59/               # Browsable unpacked v60 firmware, 1-click USB flasher, log offloader & manual
 │   ├── v58.zip            # Previous v58 all-in-one download bundle
 │   ├── v58/               # Previous v58 release archive
 │   ├── v57.zip            # Previous v57 all-in-one download bundle
@@ -46,28 +46,28 @@ Open **`http://<probe-ip>/`** directly in Chrome on any Android tablet, phone, o
 
 ---
 
-## Quick 1-Click Firmware Update (`v59`)
+## Quick 1-Click Firmware Update (`v60`)
 
-- **Already on `v58`?** Update **100% wirelessly** via **`http://<probe-ip>/update`** or Home Assistant's **midnight 12:00 AM Yes / No** prompt — **no USB cable needed!**
+- **Already on `v58` or `v59`?** Update **100% wirelessly** via **`http://<probe-ip>/update`** or Home Assistant's **midnight 12:00 AM Yes / No** prompt — **no USB cable needed!**
 - **On `v57` or older (One-Time USB Bootstrap):**
-  1. Download the complete all-in-one bundle: [**`email_updates/v59.zip`**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v59.zip).
-     > **Important:** Do **not** download only `FLASH_AIR_PROBE_v59.bat` by itself — the flasher requires `esptool.exe`, `flash_v59.ps1`, `mcuboot_v059.bin`, and `air_probe_v059.bin` in the same extracted folder to work.
+  1. Download the complete all-in-one bundle: [**`email_updates/v60.zip`**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v60.zip).
+     > **Important:** Do **not** download only `FLASH_AIR_PROBE_v60.bat` by itself — the flasher requires `esptool.exe`, `flash_v60.ps1`, `mcuboot_v060.bin`, and `air_probe_v060.bin` in the same extracted folder to work.
   2. Right-click **`v59.zip`** → **Extract All...** into a folder on your Windows PC.
   3. Plug your Air Quality Monitoring Probe into your Windows PC using a USB-C data cable.
-  4. Inside the extracted folder, double-click **`FLASH_AIR_PROBE_v59.bat`** (or right-click `flash_v59.ps1` → *Run with PowerShell*).
-  5. The standalone flasher automatically detects your probe's COM port and flashes both the **MCUboot dual-slot bootloader (`0x1000`)** and **signed `v59` firmware (`0x20000`)**. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash (`0x250000`) are preserved.
+  4. Inside the extracted folder, double-click **`FLASH_AIR_PROBE_v60.bat`** (or right-click `flash_v60.ps1` → *Run with PowerShell*).
+  5. The standalone flasher automatically detects your probe's COM port and flashes both the **MCUboot dual-slot bootloader (`0x1000`)** and **signed `v60` firmware (`0x20000`)**. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash (`0x250000`) are preserved.
 
 ### Wireless OTA Updates (`v59+` — No USB Cable Required)
 
 Once `v58` is installed, every future update is **100% wireless** with **ECDSA-P256** signature checks, **SHA-256** verification, and **15-second automatic rollback protection**:
 
 - **Without Home Assistant (Standalone Browser Portal):** Open **`http://<probe_ip>/update`** on your local Wi-Fi. Your browser automatically checks GitHub, lets you click **`Download & Install vXX`** with a live progress bar, or accepts a manual `.bin` upload offline.
-- **With Home Assistant (Midnight 12:00 AM Yes / No Prompt):** Copy [`home_assistant/air_probe_ota_package.yaml`](./home_assistant/air_probe_ota_package.yaml) to `/config/packages/` (see [`README_OTA_SETUP.md`](./home_assistant/README_OTA_SETUP.md)). Every night at 12:00 AM, Home Assistant checks [`ota/manifest.json`](./ota/manifest.json) and sends an actionable **Yes / No** prompt — tapping **No** skips that version until the next release arrives.
+- **With Home Assistant (Midnight 12:00 AM Yes / No Prompt):** Copy [`home_assistant/air_probe_ota_package.yaml`](./home_assistant/air_probe_ota_package.yaml) to `/config/packages/` (or `~/.homeassistant/packages/`, zero `jq` needed — portable Python 3; see [`README_OTA_SETUP.md`](./home_assistant/README_OTA_SETUP.md)). Every night at 12:00 AM (or via `script.air_probe_ota_check_now`), Home Assistant refreshes **Settings → Updates** (`Update available`) without auto-installing and sends an actionable **Yes / No** prompt — tapping **No** skips that version until the next release arrives.
 
 **Full Documentation:**
-- Step-by-step update instructions: [`email_updates/v59/README_INSTRUCTIONS.txt`](./email_updates/v59/README_INSTRUCTIONS.txt)
-- Release changelog: [`email_updates/v59/CHANGELOG.md`](./email_updates/v59/CHANGELOG.md)
-- Complete User Manual (includes Tablet Dashboard & OTA guides): [`USER_MANUAL.pdf`](./email_updates/v59/USER_MANUAL.pdf) | [`USER_MANUAL.md`](./email_updates/v59/USER_MANUAL.md) | [`USER_MANUAL.html`](./email_updates/v59/USER_MANUAL.html)
+- Step-by-step update instructions: [`email_updates/v60/README_INSTRUCTIONS.txt`](./email_updates/v60/README_INSTRUCTIONS.txt)
+- Release changelog: [`email_updates/v60/CHANGELOG.md`](./email_updates/v60/CHANGELOG.md)
+- Complete User Manual (includes Tablet Dashboard & OTA guides): [`USER_MANUAL.pdf`](./email_updates/v60/USER_MANUAL.pdf) | [`USER_MANUAL.md`](./email_updates/v60/USER_MANUAL.md) | [`USER_MANUAL.html`](./email_updates/v60/USER_MANUAL.html)
 
 ---
 
@@ -109,7 +109,7 @@ Home Assistant automatically discovers the probe via mDNS (`_esphomelib._tcp.loc
 ### Accessing MicroSD Logs
 1. **Automatic Sync to Home Assistant:** Uploads unsynced CSV logs to `POST http://<homeassistant_ip>:8123/api/webhook/air_probe_sync` and renames synced files to `.SYN`.
 2. **Built-in Web Dashboard:** Open `http://<probe_ip>/logs` (e.g., `http://192.168.1.100/logs`) in any browser on your local network (or `http://<probe_ip>/update` for wireless firmware updates).
-3. **USB Serial Offload:** Run [`email_updates/v59/OFFLOAD_SD_LOGS.bat`](./email_updates/v59/OFFLOAD_SD_LOGS.bat) and tap **Export SD to USB** on Screen 5 (`TOOLS`).
+3. **USB Serial Offload:** Run [`email_updates/v60/OFFLOAD_SD_LOGS.bat`](./email_updates/v60/OFFLOAD_SD_LOGS.bat) and tap **Export SD to USB** on Screen 5 (`TOOLS`).
 
 ---
 

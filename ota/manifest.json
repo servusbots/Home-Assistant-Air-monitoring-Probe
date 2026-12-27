@@ -1,8 +1,8 @@
 {
-  "version": 59,
-  "tag": "v59",
-  "file": "air_probe_v059_ota.bin",
-  "size": 1009868,
-  "sha256": "9c7ffcac315ac9205c637f7b90acac54a41ef1ddc1a70507ad66c0b32d5fd328",
-  "notes": "Built-in Multi-Probe Tablet / PWA Web Dashboard (http://<probe-ip>/), live remote controls, SD log history charts, outdoor AQI compare, non-blocking HTTP streaming, and mDNS DNS-SD fix."
+  "version": 60,
+  "tag": "v60",
+  "file": "air_probe_v060_ota.bin",
+  "size": 1009864,
+  "sha256": "152c5b475700087f2d35890e10b78d1a26780533856d2a4509963b2b60136236",
+  "notes": "Auto update banner + Skip vXX in Web GUI, zero-jq HA Settings->Updates auto-refresh."
 }

@@ -1,0 +1,19 @@
+SERVUS BOTS - AIR QUALITY MONITORING PROBE
+Firmware Release v60 (v060) - Changelog
+Release Date: December 2026
+
+Binaries:
+  mcuboot_v060.bin   (51,968 bytes, offset 0x1000)
+  air_probe_v060.bin (1,009,864 bytes, offset 0x20000, ECDSA-P256 signed)
+  SHA-256: 152c5b475700087f2d35890e10b78d1a26780533856d2a4509963b2b60136236
+
+What's New in v60:
+  1. Web GUI auto-update banner (http://<probe-ip>/) with Skip vXX persistence,
+     OTA Update (vXX!) highlight, and Check Firmware Updates button in + Probes.
+  2. Hardened Home Assistant midnight OTA package (portable Python 3, zero jq,
+     Settings -> Updates auto-refresh, pre-staged verified .bin, strict size and
+     ASCII notes validation, no auto-install).
+  3. Clean version increment to v60 (v060). Preserves all v59/v58/v57/v56 fixes.
+
+Memory:
+  FLASH: 1,009,648 B (24.07%) | DRAM: 194,880 B / 192 KB (99.12%)
