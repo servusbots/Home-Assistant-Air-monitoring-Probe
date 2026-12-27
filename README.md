@@ -1,6 +1,6 @@
 # Servus Bots — Home Assistant Air Quality Monitoring Probe
 
-> **Latest Firmware:** `v61` (`v061`) — [**Download `v60.zip` (All-in-One Bundle + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v61.zip) | Browse [`email_updates/v61/`](./email_updates/v61/)   (fixes the v59/v60 56-min mDNS reboot bug!) (Release v61: Fix hourly (56m15s) mDNS DNS-SD stack overflow reboot (BUG-019))
+> **Latest Firmware:** `v61` (`v061`) — [**Download `v61.zip` (All-in-One Bundle + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v61.zip) | Browse [`email_updates/v61/`](./email_updates/v61/) (Fixes hourly 56m15s mDNS DNS-SD stack overflow reboot — `BUG-019`)
 > **Tablet / Browser Dashboard (No HA Required):** Open **`http://<probe-ip>/`** on any Android tablet, phone, or PC browser (PWA installable!)  
 > **Wireless OTA Feed (`v59+`):** [`ota/manifest.json`](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/ota/manifest.json) | [HA Midnight 12 AM Yes/No Package](./home_assistant/air_probe_ota_package.yaml)  
 > **Operating System & UI:** Zephyr RTOS (`v3.7.0 LTS`) + Embedded LVGL (`v8.3`)  
