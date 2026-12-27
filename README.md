@@ -1,6 +1,6 @@
 # Servus Bots — Home Assistant Air Quality Monitoring Probe
 
-> **Latest Firmware:** `v60` (`v060`) — [**Download `v59.zip` (All-in-One Bundle + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v60.zip) | Browse [`email_updates/v60/`](./email_updates/v60/)  
+> **Latest Firmware:** `v60` (`v060`) — [**Download `v60.zip` (All-in-One Bundle + Manual)**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v60.zip) | Browse [`email_updates/v60/`](./email_updates/v60/)  
 > **Tablet / Browser Dashboard (No HA Required):** Open **`http://<probe-ip>/`** on any Android tablet, phone, or PC browser (PWA installable!)  
 > **Wireless OTA Feed (`v59+`):** [`ota/manifest.json`](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/ota/manifest.json) | [HA Midnight 12 AM Yes/No Package](./home_assistant/air_probe_ota_package.yaml)  
 > **Operating System & UI:** Zephyr RTOS (`v3.7.0 LTS`) + Embedded LVGL (`v8.3`)  
@@ -22,8 +22,10 @@
 ├── WIRING_GUIDE.md        # Beginner-friendly (age 9+) wiring & 10 kΩ pull-up mod guide
 ├── wiring/                # High-resolution wiring diagram (PNG & SVG)
 ├── email_updates/
-│   ├── v59.zip            # All-in-one v60 download bundle (MCUboot + firmware + flasher + manual)
-│   ├── v59/               # Browsable unpacked v60 firmware, 1-click USB flasher, log offloader & manual
+│   ├── v60.zip            # All-in-one v60 download bundle (MCUboot + firmware + flasher + manual)
+│   ├── v60/               # Browsable unpacked v60 firmware, 1-click USB flasher, log offloader & manual
+│   ├── v59.zip            # Previous v59 all-in-one download bundle
+│   ├── v59/               # Previous v59 release archive
 │   ├── v58.zip            # Previous v58 all-in-one download bundle
 │   ├── v58/               # Previous v58 release archive
 │   ├── v57.zip            # Previous v57 all-in-one download bundle
@@ -52,7 +54,7 @@ Open **`http://<probe-ip>/`** directly in Chrome on any Android tablet, phone, o
 - **On `v57` or older (One-Time USB Bootstrap):**
   1. Download the complete all-in-one bundle: [**`email_updates/v60.zip`**](https://github.com/servusbots/Home-Assistant-Air-monitoring-Probe/raw/main/email_updates/v60.zip).
      > **Important:** Do **not** download only `FLASH_AIR_PROBE_v60.bat` by itself — the flasher requires `esptool.exe`, `flash_v60.ps1`, `mcuboot_v060.bin`, and `air_probe_v060.bin` in the same extracted folder to work.
-  2. Right-click **`v59.zip`** → **Extract All...** into a folder on your Windows PC.
+  2. Right-click **`v60.zip`** → **Extract All...** into a folder on your Windows PC.
   3. Plug your Air Quality Monitoring Probe into your Windows PC using a USB-C data cable.
   4. Inside the extracted folder, double-click **`FLASH_AIR_PROBE_v60.bat`** (or right-click `flash_v60.ps1` → *Run with PowerShell*).
   5. The standalone flasher automatically detects your probe's COM port and flashes both the **MCUboot dual-slot bootloader (`0x1000`)** and **signed `v60` firmware (`0x20000`)**. Your saved Wi-Fi credentials, timezone, brightness, orientation, and Home Assistant settings in NVS flash (`0x250000`) are preserved.
